@@ -12,6 +12,8 @@ export interface RequestContext {
   readonly companyId: string | null;
   /** Cadastros de paciente da conta do cliente (portal). Vazio para admin/dentista. */
   readonly patientIds: readonly string[];
+  /** Sessão de login (claim "sid") da requisição autenticada. */
+  readonly sessionId?: string;
 }
 
 /** Erro de programação: código de dados de clínica rodou sem contexto. Vira 500 (nunca libera acesso). */

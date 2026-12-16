@@ -13,6 +13,15 @@ export interface AppConfig {
     allowPublicKeyRetrieval: boolean;
   };
   jwt: { secret: string; expiresIn: string };
+  session: {
+    refreshTtlDays: number;
+    maxDays: number;
+    reuseGraceSeconds: number;
+    cookieSecure: boolean;
+  };
+  frontendUrl: string;
+  passwordResetTtlMinutes: number;
+  mail: { host: string; port: number; secure: boolean; user?: string; password?: string; from: string };
   throttle: { ttlMs: number; limit: number };
 }
 
@@ -33,7 +42,24 @@ export default (): AppConfig => ({
   },
   jwt: {
     secret: process.env.JWT_SECRET ?? '',
-    expiresIn: process.env.JWT_EXPIRES_IN ?? '8h',
+    expiresIn: process.env.JWT_EXPIRES_IN ?? '15m',
+  },
+  session: {
+    refreshTtlDays: Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? 7),
+    maxDays: Number(process.env.SESSION_MAX_DAYS ?? 30),
+    reuseGraceSeconds: Number(process.env.REFRESH_REUSE_GRACE_SECONDS ?? 10),
+    // Padrão: Secure em produção, desligado em desenvolvimento (http://localhost).
+    cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production',
+  },
+  frontendUrl: (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/+$/, ''),
+  passwordResetTtlMinutes: Number(process.env.PASSWORD_RESET_TTL_MINUTES ?? 30),
+  mail: {
+    host: process.env.MAIL_HOST ?? 'localhost',
+    port: Number(process.env.MAIL_PORT ?? 1025),
+    secure: process.env.MAIL_SECURE === 'true',
+    user: process.env.MAIL_USER || undefined,
+    password: process.env.MAIL_PASSWORD || undefined,
+    from: process.env.MAIL_FROM ?? 'Sistema Odontológico <nao-responda@odonto.local>',
   },
   throttle: {
     ttlMs: Number(process.env.THROTTLE_TTL_MS ?? 60000),

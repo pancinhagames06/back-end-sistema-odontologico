@@ -3,9 +3,8 @@
 API do TCC: NestJS 11 + TypeORM + MySQL 8.4 (Docker Compose), com isolamento por clínica.
 Front-end: `../odonto-frontend`. Regras de trabalho: [`README_DESENVOLVIMENTO_BACKEND.md`](README_DESENVOLVIMENTO_BACKEND.md).
 
-> **Situação:** Etapa 4 (banco e isolamento por clínica) aguardando aprovação. Já funciona: cadastro de clínica com
-> CNPJ (`POST /api/v1/companies`), health check e todo o schema com isolamento por clínica testado. Login JWT
-> (Etapa 5) e as rotas dos módulos (Etapa 6) vêm a seguir.
+> **Situação:** Etapa 5 (autenticação) aguardando aprovação. Já funciona: cadastro de clínica com CNPJ, login JWT,
+> `/auth/me`, isolamento por clínica e perfis. As rotas dos módulos de negócio vêm na Etapa 6.
 
 ## Pré-requisitos
 
@@ -23,9 +22,9 @@ cp .env.example .env                       # PowerShell: Copy-Item .env.example 
 cp test/test.env.example .env.test         # PowerShell: Copy-Item test/test.env.example .env.test
 #    no .env.test, use a mesma DB_PASSWORD do .env (o banco de teste é odonto_test)
 
-# 3. MySQL no Docker (cria também o banco de testes odonto_test)
+# 3. MySQL e Mailpit no Docker (cria também o banco de testes odonto_test)
 docker compose up -d
-docker compose ps               # aguarde o status "healthy"
+docker compose ps               # aguarde o MySQL ficar "healthy"
 
 # 4. Tabelas
 npm run migration:run
@@ -41,6 +40,7 @@ npm run start:dev
 - API: http://localhost:3000/api/v1
 - Saúde: http://localhost:3000/api/v1/health
 - Documentação (Swagger): http://localhost:3000/docs
+- E-mails de desenvolvimento (Mailpit): http://localhost:8025 — o "esqueci minha senha" chega aqui, nada sai para a internet
 
 ### Exemplo: cadastrar uma clínica
 
@@ -49,6 +49,34 @@ curl -X POST http://localhost:3000/api/v1/companies \
   -H "Content-Type: application/json" \
   -d '{"company":{"legalName":"Clínica Demo Ltda.","tradeName":"Clínica Demo","cnpj":"12.ABC.345/01DE-35","email":"contato@demo.test"},"admin":{"name":"Ana","email":"ana@demo.test","password":"senhaForte123"}}'
 ```
+
+### Exemplo: entrar e usar o token
+
+```bash
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ana@demo.test","password":"senhaForte123"}'
+# copie o accessToken da resposta (vale 15 min)
+curl http://localhost:3000/api/v1/auth/me -H "Authorization: Bearer <accessToken>"
+```
+
+O login também grava o cookie httpOnly `odonto_refresh`. Para renovar sem senha, guarde e reenvie o cookie:
+
+```bash
+curl -c cookies.txt -X POST http://localhost:3000/api/v1/auth/login -H "Content-Type: application/json" -d '{"email":"ana@demo.test","password":"senhaForte123"}'
+curl -b cookies.txt -c cookies.txt -X POST http://localhost:3000/api/v1/auth/refresh   # novo accessToken
+curl -b cookies.txt -X POST http://localhost:3000/api/v1/auth/logout                   # encerra a sessão
+```
+
+### Exemplo: recuperar a senha
+
+```bash
+curl -X POST http://localhost:3000/api/v1/auth/forgot-password -H "Content-Type: application/json" -d '{"email":"ana@demo.test"}'
+# abra http://localhost:8025, copie o token do link e:
+curl -X POST http://localhost:3000/api/v1/auth/reset-password -H "Content-Type: application/json" -d '{"token":"<token>","password":"novaSenha456"}'
+```
+
+No Swagger (`/docs`), clique em **Authorize** e cole o token para testar as rotas protegidas.
 
 ## Testes
 

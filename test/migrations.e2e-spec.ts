@@ -6,9 +6,12 @@ import { createTestApp } from './utils/test-app';
 const EXPECTED_TABLES = [
   'anamneses',
   'audit_logs',
+  'auth_refresh_tokens',
+  'auth_sessions',
   'companies',
   'contract_templates',
   'dentist_profiles',
+  'password_reset_tokens',
   'patient_accounts',
   'patients',
   'procedures',

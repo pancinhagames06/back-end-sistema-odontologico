@@ -10,6 +10,8 @@ export interface AuditEntry {
   ip?: string | null;
   /** Clínica do registro. Padrão: clínica do contexto (para o cliente, informe a clínica do registro lido). */
   companyId?: string | null;
+  /** Usuário da ação. Padrão: usuário do contexto (informe em rotas públicas, como o login). */
+  userId?: string | null;
 }
 
 /** Registro de auditoria (ADR-0006): quem, quando, o quê. Nunca recebe conteúdo clínico. */
@@ -26,7 +28,7 @@ export class AuditService {
       entityType: entry.entityType,
       entityId: entry.entityId ?? null,
       ip: entry.ip ?? null,
-      userId: ctx?.userId ?? null,
+      userId: entry.userId !== undefined ? entry.userId : (ctx?.userId ?? null),
       companyId: entry.companyId !== undefined ? entry.companyId : (ctx?.companyId ?? null),
     });
     this.logger.debug(`${entry.action} ${entry.entityType}:${entry.entityId ?? '-'}`);

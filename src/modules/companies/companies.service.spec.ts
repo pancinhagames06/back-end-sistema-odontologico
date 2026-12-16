@@ -1,5 +1,6 @@
 import { QueryFailedError } from 'typeorm';
 import { AppException } from '../../common/filters/app.exception';
+import type { PasswordHasher } from '../../common/security/password-hasher.service';
 import { CompaniesRepository } from './companies.repository';
 import { CompaniesService } from './companies.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
@@ -27,7 +28,7 @@ function setup(overrides: Partial<Record<'existsByCnpj' | 'emailInUse', boolean>
     }),
   };
   const hasher = { hash: jest.fn().mockResolvedValue('HASH'), verify: jest.fn() };
-  const service = new CompaniesService(repo as unknown as CompaniesRepository, hasher);
+  const service = new CompaniesService(repo as unknown as CompaniesRepository, hasher as unknown as PasswordHasher);
   return { service, repo, hasher };
 }
 

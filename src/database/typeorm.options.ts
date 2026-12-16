@@ -12,8 +12,12 @@ import { Report } from '../modules/reports/entities/report.entity';
 import { ReportTooth } from '../modules/reports/entities/report-tooth.entity';
 import { ContractTemplate } from '../modules/contract-templates/entities/contract-template.entity';
 import { AuditLog } from '../modules/audit/entities/audit-log.entity';
+import { AuthRefreshToken } from '../modules/auth/entities/auth-refresh-token.entity';
+import { AuthSession } from '../modules/auth/entities/auth-session.entity';
+import { PasswordResetToken } from '../modules/auth/entities/password-reset-token.entity';
 import { CreateCompaniesAndUsers1765890000000 } from './migrations/1765890000000-CreateCompaniesAndUsers';
 import { CreateClinicalTables1765900000000 } from './migrations/1765900000000-CreateClinicalTables';
+import { CreateAuthSessions1765910000000 } from './migrations/1765910000000-CreateAuthSessions';
 
 export const ENTITIES = [
   Company,
@@ -28,8 +32,15 @@ export const ENTITIES = [
   ReportTooth,
   ContractTemplate,
   AuditLog,
+  AuthSession,
+  AuthRefreshToken,
+  PasswordResetToken,
 ];
-export const MIGRATIONS = [CreateCompaniesAndUsers1765890000000, CreateClinicalTables1765900000000];
+export const MIGRATIONS = [
+  CreateCompaniesAndUsers1765890000000,
+  CreateClinicalTables1765900000000,
+  CreateAuthSessions1765910000000,
+];
 
 /** Opções comuns à aplicação e à CLI de migrations. synchronize fica SEMPRE desligado. */
 export function buildTypeOrmOptions(db: AppConfig['database']): DataSourceOptions {

@@ -2,6 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 import { AppConfig } from './config/configuration';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { validationExceptionFactory } from './common/filters/validation-exception.factory';
@@ -16,6 +17,8 @@ export function configureApp(app: NestExpressApplication): INestApplication {
   app.disable('x-powered-by');
   // Limite de payload: JSON pequeno. Uploads de arquivo terão rotas próprias (multipart) com limite próprio.
   app.useBodyParser('json', { limit: '100kb' });
+  // Lê o cookie httpOnly do refresh token (rotas /auth).
+  app.use(cookieParser());
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -33,6 +36,8 @@ export function configureApp(app: NestExpressApplication): INestApplication {
     origin: origins.length > 0 ? origins : false,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    // Necessário para o navegador enviar/receber o cookie de refresh. Exige origens explícitas (nunca '*').
+    credentials: true,
     maxAge: 600,
   });
 
@@ -44,6 +49,7 @@ export function configureApp(app: NestExpressApplication): INestApplication {
         .setDescription('API do TCC. Erros seguem o formato { statusCode, code, message, fields?, path, timestamp }.')
         .setVersion('0.1.0')
         .addBearerAuth()
+        .addCookieAuth('odonto_refresh')
         .build(),
     );
     SwaggerModule.setup('docs', app, document, { jsonDocumentUrl: 'docs/openapi.json' });

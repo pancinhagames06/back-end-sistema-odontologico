@@ -80,6 +80,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
       path: request.path,
       timestamp: new Date().toISOString(),
     };
+    // RFC 6750: 401 informa o esquema de autenticação esperado.
+    if (status === HttpStatus.UNAUTHORIZED) response.setHeader('WWW-Authenticate', 'Bearer');
     response.status(status).json(body);
   }
 }

@@ -32,7 +32,7 @@ odonto-frontend (React/Vite)  ──HTTP/JSON, Bearer JWT──▶  odonto-backe
 | Hash de senha | argon2 (Argon2id) | 0.45.3 |
 | Testes | Jest / ts-jest / supertest | 30.5.2 / 29.4.15 / 7.3.2 |
 | Lint | ESLint / typescript-eslint | 10.17.0 / 8.76.0 |
-| JWT (Etapa 5) | `@nestjs/jwt` + `@nestjs/passport` | a definir na Etapa 5 |
+| JWT | `@nestjs/jwt` (jsonwebtoken 9.0.3) | 11.0.2 |
 
 Por que NestJS 11 e não 12: ver [ADR-0007](decisions/0007-nestjs-11.md).
 
@@ -47,9 +47,9 @@ src/
 │   ├── configuration.ts         # configuração tipada
 │   └── validation.ts            # validação das variáveis de ambiente (falha na inicialização)
 ├── common/
-│   ├── decorators/              # @Public() e, na Etapa 5, @CurrentUser(), @Roles()
+│   ├── decorators/              # ✅ @Public(), @Roles(), @CurrentContext()
 │   ├── filters/                 # AppException, filtro global de erros, fábrica de erros de validação
-│   ├── guards/                  # (Etapa 5) JwtAuthGuard global, RolesGuard
+│   ├── guards/                  # ✅ JwtAuthGuard e RolesGuard (globais)
 │   ├── interfaces/              # ApiErrorBody
 │   ├── security/                # PasswordHasher (Argon2id)
 │   ├── database/                # ✅ colunas padrão (UuidEntity, CreatedAtColumn, UpdatedAtColumn)
@@ -65,7 +65,7 @@ src/
     ├── health/                  # ✅ GET /health
     ├── companies/               # ✅ cadastro de clínica (CNPJ) + 1º administrador
     ├── users/                   # ✅ entidades (User, UserCompany, DentistProfile) + repositório; rotas na Etapa 6
-    ├── auth/                    # Etapa 5: login, /me, guards
+    ├── auth/                    # ✅ login, /me, esqueci a senha, token
     ├── account/                 # Etapa 6: perfil próprio, e-mail, senha, foto
     ├── patients/                # ✅ entidades + repositórios (paciente, anamnese, conta); rotas na Etapa 6
     ├── procedures/              # ✅ entidade + repositório; rotas na Etapa 6
@@ -109,12 +109,13 @@ Todas as tabelas abaixo existem (Etapa 4). Detalhes em `database.md`.
 Sem exclusão física de dados clínicos (D11): relatórios, procedimentos, pacientes e anamneses não têm `DELETE`.
 Usuários são desativados (`status = inactive`).
 
-## 6. Fluxo de uma requisição autenticada (a partir da Etapa 5)
+## 6. Fluxo de uma requisição autenticada ✅
 
 1. `ThrottlerGuard` (global) limita requisições por IP.
 2. `JwtAuthGuard` (global) valida o token; rotas `@Public()` passam sem token.
-3. Middleware/interceptor de contexto carrega o usuário e resolve a clínica ativa a partir de `user_companies`
-   (nunca do corpo, da query ou de cabeçalho) e guarda em `AsyncLocalStorage`.
+3. O `RequestContextMiddleware` (antes dos guards) abre um escopo `AsyncLocalStorage` por requisição; o
+   `JwtAuthGuard` resolve a clínica a partir de `user_companies` (nunca do corpo, da query ou de cabeçalho) e grava o
+   contexto nesse escopo.
 4. `RolesGuard` confere o perfil exigido pela rota.
 5. `ValidationPipe` global: `whitelist` + `forbidNonWhitelisted` + `transform` (campos fora do contrato → 400).
 6. Service aplica a regra de negócio; repositórios com escopo de clínica filtram por `company_id` automaticamente.

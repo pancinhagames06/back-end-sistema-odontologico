@@ -173,7 +173,7 @@ User (client) ── 1:1 ── Patient   (sem company_id; escopo pelo paciente 
 
 ## 9. Fora do escopo (proposta)
 
-- Envio real de e-mail ("Esqueci minha senha" é demonstrativo no front) — ver D8.
+- ~~Envio real de e-mail~~ — implementado na Etapa 5.1 (ADR-0010), a pedido do solicitante.
 - Assinatura digital do contrato ou anexo do documento assinado digitalizado (o front usa só a confirmação).
 - Agenda, financeiro, faturamento.
 - Adaptar o front para consumir a API — ver D12.
@@ -193,14 +193,15 @@ Cada item traz a minha recomendação. Nada será assumido sem a sua resposta.
 | **D5** [SUBSTITUÍDA] | **Quem cria as clínicas?** Não havia tela nem perfil "super-admin". | Necessário para o primeiro uso. | ~~Seed/script de linha de comando~~ → **Decisão final:** tela pública "Cadastre sua clínica" (CNPJ numérico ou alfanumérico) que cria a clínica e o 1º administrador ([ADR-0005](decisions/0005-cadastro-publico-de-clinica.md)). |
 | **D6** [APROVADA] | **Contrato padrão: por dentista ou por clínica? Onde guardar o PDF?** | Modelo e infraestrutura de arquivos. | Manter **por dentista** (como no front). Guardar em **disco num volume Docker**, atrás de uma interface de armazenamento (trocável por S3 depois); metadados no MySQL. |
 | **D7** [APROVADA] | **Foto de perfil**: o front envia a imagem já reduzida (256×256) como texto base64. | Armazenamento e limite de payload. | Mesmo armazenamento de arquivos do D6, com limite de 1 MB; ou manter base64 no banco (mais simples, aceitável para 256×256). |
-| **D8** [APROVADA] | **"Esqueci minha senha"**: implementar de verdade? | Exige envio de e-mail (SMTP) e tokens de redefinição. | Fora do escopo nesta versão: endpoint registra a solicitação e responde genericamente (como o front faz). Implementar depois, se for exigido no TCC. |
-| **D9** [APROVADA] | **Sessão**: só access token ou também refresh token? | O guia só permite renovação se aprovada. | Só **access token** (ex.: 8 horas, um turno de atendimento). Sem refresh token nesta versão. |
+| **D8** [APROVADA] | **"Esqueci minha senha"**: implementar de verdade? | Exige envio de e-mail (SMTP) e tokens de redefinição. | Fora do escopo nesta versão: endpoint registra a solicitação e responde genericamente (como o front faz). Implementar depois, se for exigido no TCC. **Revista na Etapa 5.1: recuperação por e-mail implementada (ADR-0010).** |
+| **D9** [APROVADA] | **Sessão**: só access token ou também refresh token? | O guia só permite renovação se aprovada. | Só **access token** (ex.: 8 horas, um turno de atendimento). Sem refresh token nesta versão. **Revista na Etapa 5.1: access 15 min + refresh token em cookie (ADR-0010).** |
 | **D10** [APROVADA] | **Auditoria**: registrar quem leu/alterou dados de saúde? | LGPD e rastreabilidade; aumenta escopo. | Tabela `audit_logs` para **todas as escritas** e para **leituras de anamnese e relatório** (quem, quando, qual registro, sem o conteúdo). |
 | **D11** [APROVADA] | **Exclusão de dados**: alguma entidade pode ser excluída? | Prontuário odontológico tem guarda obrigatória por anos. | **Sem exclusão** de pacientes, anamneses, relatórios e procedimentos; usuários só desativados. Exclusão lógica (`deleted_at`) apenas onde for aprovada. |
 | **D12** [APROVADA] | **Integração com o front**: depois do backend pronto, adapto o `odonto-frontend` para consumir a API (substituindo os mocks)? | Define se a integração entra no escopo. | Sim, como etapa própria depois da Etapa 6, com aprovação separada. |
 | **D13** | **Usuário em mais de uma clínica?** O front assume 1 clínica por admin/dentista. | Afeta o JWT e a resolução do tenant. | Nesta versão, **1 clínica por usuário** (admin/dentista), mas com tabela de vínculo usuário↔clínica para permitir várias no futuro sem mudar o contrato da API. |
 | **D14** | **Categoria do relatório**: hoje é fixa ("Atendimento" ou "Acompanhamento", definida pelo sistema). | Simples de manter. | Manter definida pelo servidor. |
 | **D15** | **Paginação**: o front lista tudo de uma vez. | Convenção de API. | Paginação padrão (`page`, `pageSize`, máx. 100) em todas as listas. Ajusto o front quando houver integração. |
+| **D16** [DEFINIDA PELO SOLICITANTE, 2026-12-16] | **Finalidade do projeto** | É um TCC: não vai para produção. | Segue o mesmo processo por etapas. Boas práticas de segurança já implementadas ficam (fazem parte do que o TCC demonstra), mas não se adiciona infraestrutura só de produção (TLS, deploy em nuvem, monitoramento, backups, SMTP real). A Etapa 8 vira "execução local e demonstração". |
 
 ---
 

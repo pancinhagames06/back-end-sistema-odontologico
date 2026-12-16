@@ -102,12 +102,25 @@ UNIQUE `dentist_id` (um por dentista) e `storage_key`; `mime_type = 'application
 `id` bigint, `company_id` NULL, `user_id` NULL, `action`, `entity_type`, `entity_id`, `ip`, `created_at`.
 Índices `(company_id, created_at)` e `(entity_type, entity_id)`. **Nunca** guarda conteúdo clínico.
 
+### Tabelas de autenticação (Etapa 5.1, ADR-0010)
+Sem `company_id` obrigatório, como `users`: pertencem ao usuário, não à clínica.
+
+- **`auth_sessions`** — uma por login: `user_id` FK, `company_id` NULL FK (clínica do login; NULL para cliente),
+  `created_at`, `last_used_at`, `absolute_expires_at` (teto), `revoked_at`, `revoked_reason` (`logout`,
+  `logout_all`, `password_reset`, `reuse_detected`, `expired`, `access_lost`), `ip`, `user_agent`.
+  Índice `(user_id, revoked_at)`.
+- **`auth_refresh_tokens`** — um por rotação: `session_id` FK, `token_hash` char(64) UNIQUE (SHA-256; o token em si
+  nunca é gravado), `created_at`, `expires_at`, `rotated_at`.
+- **`password_reset_tokens`** — `user_id` FK, `token_hash` char(64) UNIQUE, `created_at`, `expires_at`, `used_at`,
+  `ip`. Índice `(user_id, created_at)` (limite de 3 por hora).
+
 ## Migrations
 
 | Arquivo | Conteúdo |
 |---|---|
 | `1765890000000-CreateCompaniesAndUsers.ts` | `companies`, `users`, `user_companies` |
 | `1765900000000-CreateClinicalTables.ts` | as 9 tabelas clínicas acima |
+| `1765910000000-CreateAuthSessions.ts` | as 3 tabelas de autenticação |
 
 ```bash
 npm run migration:run      # aplica as pendentes

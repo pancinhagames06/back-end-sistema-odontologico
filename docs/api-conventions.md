@@ -40,7 +40,20 @@
 - `code` é estável (o front decide por ele); `message` é em português, pronta para exibir.
 - `fields` usa o caminho do campo com ponto (`admin.email`), uma mensagem por campo. Campo fora do contrato:
   "Campo não permitido."
-- Códigos de negócio já existentes: `COMPANY_CNPJ_TAKEN`, `USER_EMAIL_TAKEN`.
+- Códigos já existentes:
+
+| Código | Status | Quando |
+|---|---|---|
+| `VALIDATION_ERROR` | 400 | campos inválidos (`fields`) |
+| `RESET_TOKEN_INVALID` | 400 | link de redefinição de senha inválido, usado ou vencido |
+| `TOKEN_MISSING` · `TOKEN_INVALID` · `TOKEN_EXPIRED` · `SESSION_INVALID` | 401 | ver `authentication.md` |
+| `INVALID_CREDENTIALS` | 401 | login com e-mail inexistente ou senha errada |
+| `REFRESH_MISSING` · `REFRESH_INVALID` · `REFRESH_EXPIRED` | 401 | renovação da sessão (`/auth/refresh`); ver `authentication.md` |
+| `ACCOUNT_INACTIVE` · `ACCESS_UNAVAILABLE` · `FORBIDDEN_ROLE` | 403 | conta/clínica sem acesso; perfil sem permissão |
+| `NOT_FOUND` | 404 | rota ou recurso inexistente (ou de outra clínica) |
+| `COMPANY_CNPJ_TAKEN` · `USER_EMAIL_TAKEN` | 409 | duplicidade no cadastro de clínica |
+| `TOO_MANY_REQUESTS` | 429 | limite de requisições |
+| `INTERNAL_ERROR` | 500 | erro inesperado (detalhe só no log) |
 
 ## 4. Entrada
 

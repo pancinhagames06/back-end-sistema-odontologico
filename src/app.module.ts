@@ -7,7 +7,10 @@ import { validateEnv } from './config/validation';
 import { SecurityModule } from './common/security/security.module';
 import { DatabaseModule } from './database/database.module';
 import { TenancyModule } from './common/tenancy/tenancy.module';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
 import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { CompaniesModule } from './modules/companies/companies.module';
 import { ContractTemplatesModule } from './modules/contract-templates/contract-templates.module';
 import { PatientsModule } from './modules/patients/patients.module';
@@ -36,6 +39,7 @@ import { HealthModule } from './modules/health/health.module';
     DatabaseModule,
     TenancyModule,
     AuditModule,
+    AuthModule,
     HealthModule,
     CompaniesModule,
     UsersModule,
@@ -44,6 +48,11 @@ import { HealthModule } from './modules/health/health.module';
     ReportsModule,
     ContractTemplatesModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  // Ordem dos guards globais: limite de requisições -> autenticação (JWT + contexto) -> perfil.
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+  ],
 })
 export class AppModule {}
