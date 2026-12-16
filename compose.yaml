@@ -1,0 +1,38 @@
+# MySQL para desenvolvimento local. Valores vêm do arquivo .env (copie de .env.example).
+name: odonto
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: odonto_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-odonto}
+      MYSQL_USER: ${MYSQL_USER:-odonto_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Cria o banco de testes e dá acesso ao usuário da aplicação (roda só na primeira inicialização).
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - odonto
+
+volumes:
+  mysql_data:
+
+networks:
+  odonto:
+    driver: bridge
