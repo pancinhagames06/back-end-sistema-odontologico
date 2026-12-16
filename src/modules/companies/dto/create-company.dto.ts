@@ -43,7 +43,7 @@ export class CompanyDataDto {
     example: '12.ABC.345/01DE-35',
     description: 'CNPJ numérico ou alfanumérico, com ou sem máscara. É salvo sem máscara e em maiúsculas.',
   })
-  @Transform(({ value }) => (typeof value === 'string' ? normalizeCnpj(value) : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? normalizeCnpj(value) : value))
   @IsString({ message: 'Informe o CNPJ.' })
   @IsNotEmpty({ message: 'Informe o CNPJ.' })
   @IsCnpj()

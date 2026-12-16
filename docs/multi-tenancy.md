@@ -1,7 +1,7 @@
 # Multi-tenancy: isolamento por clínica
 
-Status: **Etapa 2 — proposta para aprovação.** Implementação na Etapa 4. Já implementado: tabelas `companies` e
-`user_companies` e a regra de que o cadastro de clínica define vínculo e cargo no servidor.
+Status: **Etapa 4 — implementado e testado** (aguardando aprovação). A ligação com o login (JWT → contexto) é feita
+na Etapa 5: o guard de autenticação chamará `TenantContextResolver.resolve()` e `RequestContextStore.set()`.
 
 ## 1. Modelo
 
@@ -33,18 +33,56 @@ em dados clínicos. Essa é a única leitura entre clínicas do sistema, e é co
 4. **`company_id` nunca é lido do corpo, da query ou de cabeçalhos.** O `ValidationPipe` com `forbidNonWhitelisted`
    recusa `company_id`/`companyId` em qualquer corpo (já testado no cadastro de clínica).
 
-## 4. Aplicação do filtro
+## 4. Aplicação do filtro ✅
 
-- `TenantScopedRepository<T>` (em `common/tenancy/`): toda consulta recebe `where company_id = contexto` de forma
-  automática; `create` atribui o `company_id` do contexto; `update`/`delete` incluem `company_id` no `WHERE` e
-  retornam 404 se não afetarem linha.
+Peças (em `src/common/tenancy/`):
+
+| Peça | O que faz |
+|---|---|
+| `RequestContextStore` | Contexto por requisição em `AsyncLocalStorage` (nada global). Imutável; definido **uma vez** por requisição. |
+| `RequestContextMiddleware` | Abre um escopo vazio para **cada** requisição HTTP (todas as rotas). |
+| `TenantContextResolver` | Monta o contexto a partir do id do usuário, consultando o banco (usuário ativo, vínculo, clínica ativa). Falha → 401 `SESSION_INVALID`. |
+| `TenantScopedRepository` / `TenantScopedIdRepository` | Base dos repositórios de dados de clínica. |
+
+Regras do repositório com escopo:
+- **Leituras** (`find`, `findOne`, `findById`, `count`, `exists`): o `company_id` do contexto entra em **cada**
+  condição, inclusive em listas "OU". Filtro com `company_id` de outra clínica → `TenantViolationError`.
+- **Criação** (`create`): `company_id` vem do contexto; valor diferente no dado → `TenantViolationError`.
+- **Gravação** (`save`): recusa entidade de outra clínica e, se já existe registro com a mesma chave primária,
+  confere no banco que ele é da mesma clínica (impede sobrescrever registro de outra clínica forjando o id).
+- **Atualização** (`update`, `updateById`): `WHERE` sempre com `company_id`; devolve linhas afetadas (0 = não existe
+  para esta clínica → o service responde 404). Patch com `company_id` → `TenantViolationError`.
+- **Sem contexto** ou contexto sem clínica (cliente) → `MissingRequestContextError`. Nada roda "sem filtro".
+- `TenantViolationError` e `MissingRequestContextError` viram **500** (erro de programação), com mensagem genérica.
+
+Repositórios concretos: `PatientsRepository`, `AnamnesesRepository`, `PatientAccountsRepository`,
+`ProceduresRepository`, `ReportsRepository`, `ReportTeethRepository`, `ContractTemplatesRepository`,
+`DentistProfilesRepository`.
+
+Uso típico (Etapa 6):
+
+```ts
+const patient = await this.patients.findById(id);   // de outra clínica => null
+if (!patient) throw notFound();                     // 404, não 403
+await this.reports.save(this.reports.create({ patientId: patient.id, ... }));  // company_id do contexto
+```
+
+Além disso:
 - Buscas por id de outra clínica retornam **404** (não 403), para não confirmar que o registro existe.
-- Relacionamentos validados no mesmo tenant: relatório ↔ paciente, relatório ↔ procedimento, procedimento ↔
-  paciente, dentista ↔ clínica. Chaves estrangeiras compostas `(company_id, id)` onde o MySQL permitir, para que o
-  próprio banco impeça associação entre clínicas.
+- Relacionamentos no mesmo tenant garantidos **pelo banco** com chaves estrangeiras compostas (ver `database.md`):
+  relatório ↔ paciente, relatório ↔ procedimento (mesmo paciente), procedimento ↔ paciente, anamnese ↔ paciente,
+  conta do cliente ↔ cadastro, dentes ↔ relatório, e qualquer profissional ↔ clínica (via `user_companies`).
 - Consultas administrativas cross-tenant: **não existem** nesta versão.
 
-## 5. Testes obrigatórios (a cada módulo da Etapa 6)
+## 5. Testes
+
+Já cobertos (`test/tenancy.e2e-spec.ts`, MySQL real, duas clínicas com o mesmo CPF de paciente):
+A não lista, não consulta por id, não altera e não sobrescreve (id forjado) registros de B; filtros e dados com
+`company_id` de B são recusados; registro não muda de clínica; nada roda sem contexto; 11 tentativas de relação entre
+clínicas barradas pelo banco; 40 operações simultâneas de A e B sem mistura de contexto; resolução do contexto (vínculo,
+usuário/clínica desativados, clínica pedida sem vínculo, cliente com cadastros em várias clínicas).
+
+Obrigatórios a cada módulo da Etapa 6 (pela API HTTP):
 
 Para cada recurso de clínica, testes e2e com duas clínicas (A e B):
 

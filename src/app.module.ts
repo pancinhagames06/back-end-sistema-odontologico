@@ -6,7 +6,14 @@ import configuration, { AppConfig } from './config/configuration';
 import { validateEnv } from './config/validation';
 import { SecurityModule } from './common/security/security.module';
 import { DatabaseModule } from './database/database.module';
+import { TenancyModule } from './common/tenancy/tenancy.module';
+import { AuditModule } from './modules/audit/audit.module';
 import { CompaniesModule } from './modules/companies/companies.module';
+import { ContractTemplatesModule } from './modules/contract-templates/contract-templates.module';
+import { PatientsModule } from './modules/patients/patients.module';
+import { ProceduresModule } from './modules/procedures/procedures.module';
+import { ReportsModule } from './modules/reports/reports.module';
+import { UsersModule } from './modules/users/users.module';
 import { HealthModule } from './modules/health/health.module';
 
 @Module({
@@ -27,8 +34,15 @@ import { HealthModule } from './modules/health/health.module';
     }),
     SecurityModule,
     DatabaseModule,
+    TenancyModule,
+    AuditModule,
     HealthModule,
     CompaniesModule,
+    UsersModule,
+    PatientsModule,
+    ProceduresModule,
+    ReportsModule,
+    ContractTemplatesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

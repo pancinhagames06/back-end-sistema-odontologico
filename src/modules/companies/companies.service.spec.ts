@@ -1,6 +1,5 @@
 import { QueryFailedError } from 'typeorm';
 import { AppException } from '../../common/filters/app.exception';
-import { PasswordHasher } from '../../common/security/password-hasher.service';
 import { CompaniesRepository } from './companies.repository';
 import { CompaniesService } from './companies.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
@@ -22,13 +21,13 @@ function setup(overrides: Partial<Record<'existsByCnpj' | 'emailInUse', boolean>
   const repo = {
     existsByCnpj: jest.fn().mockResolvedValue(overrides.existsByCnpj ?? false),
     emailInUse: jest.fn().mockResolvedValue(overrides.emailInUse ?? false),
-    createWithAdmin: jest.fn(async (_c, _a, before?: (m: unknown) => Promise<void>) => {
+    createWithAdmin: jest.fn(async (_c: unknown, _a: unknown, before?: (m: unknown) => Promise<void>) => {
       if (before) await before({});
       return { company, admin };
     }),
   };
   const hasher = { hash: jest.fn().mockResolvedValue('HASH'), verify: jest.fn() };
-  const service = new CompaniesService(repo as unknown as CompaniesRepository, hasher as unknown as PasswordHasher);
+  const service = new CompaniesService(repo as unknown as CompaniesRepository, hasher);
   return { service, repo, hasher };
 }
 

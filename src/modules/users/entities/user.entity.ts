@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, Entity, Index, OneToMany } from 'typeorm';
+import { CreatedAtColumn, UpdatedAtColumn, UuidEntity } from '../../../common/database/base-columns';
 import { UserCompany } from './user-company.entity';
 
 export enum UserRole {
@@ -18,10 +19,7 @@ export enum UserStatus {
  * (o escopo dele é o próprio cadastro de paciente — ver docs/multi-tenancy.md).
  */
 @Entity({ name: 'users' })
-export class User {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class User extends UuidEntity {
   @Column({ type: 'varchar', length: 120 })
   name: string;
 
@@ -43,9 +41,9 @@ export class User {
   @OneToMany(() => UserCompany, (membership) => membership.user)
   memberships: UserCompany[];
 
-  @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 })
+  @CreatedAtColumn()
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'datetime', precision: 3 })
+  @UpdatedAtColumn()
   updatedAt: Date;
 }

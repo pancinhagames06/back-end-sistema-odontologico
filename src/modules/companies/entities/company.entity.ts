@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
+import { CreatedAtColumn, UpdatedAtColumn, UuidEntity } from '../../../common/database/base-columns';
 
 export enum CompanyStatus {
   Active = 'active',
@@ -10,10 +11,7 @@ export enum CompanyStatus {
  * terão company_id apontando para cá. Por isso esta tabela não tem company_id.
  */
 @Entity({ name: 'companies' })
-export class Company {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class Company extends UuidEntity {
   @Column({ name: 'legal_name', type: 'varchar', length: 150 })
   legalName: string;
 
@@ -34,9 +32,9 @@ export class Company {
   @Column({ type: 'enum', enum: CompanyStatus, default: CompanyStatus.Active })
   status: CompanyStatus;
 
-  @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 })
+  @CreatedAtColumn()
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'datetime', precision: 3 })
+  @UpdatedAtColumn()
   updatedAt: Date;
 }

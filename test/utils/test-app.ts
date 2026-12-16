@@ -17,10 +17,4 @@ export async function createTestApp(): Promise<{ app: NestExpressApplication; da
   return { app, dataSource };
 }
 
-export async function truncateAll(dataSource: DataSource): Promise<void> {
-  await dataSource.query('SET FOREIGN_KEY_CHECKS = 0');
-  for (const table of ['user_companies', 'users', 'companies']) {
-    await dataSource.query(`TRUNCATE TABLE \`${table}\``);
-  }
-  await dataSource.query('SET FOREIGN_KEY_CHECKS = 1');
-}
+export { truncateAllTables as truncateAll } from './fixtures';

@@ -3,10 +3,33 @@ import { AppConfig } from '../config/configuration';
 import { Company } from '../modules/companies/entities/company.entity';
 import { UserCompany } from '../modules/users/entities/user-company.entity';
 import { User } from '../modules/users/entities/user.entity';
-import { CreateCompaniesAndUsers1765890000000 } from '../database/migrations/1765890000000-CreateCompaniesAndUsers';
+import { DentistProfile } from '../modules/users/entities/dentist-profile.entity';
+import { Patient } from '../modules/patients/entities/patient.entity';
+import { PatientAccount } from '../modules/patients/entities/patient-account.entity';
+import { Anamnesis } from '../modules/patients/entities/anamnesis.entity';
+import { Procedure } from '../modules/procedures/entities/procedure.entity';
+import { Report } from '../modules/reports/entities/report.entity';
+import { ReportTooth } from '../modules/reports/entities/report-tooth.entity';
+import { ContractTemplate } from '../modules/contract-templates/entities/contract-template.entity';
+import { AuditLog } from '../modules/audit/entities/audit-log.entity';
+import { CreateCompaniesAndUsers1765890000000 } from './migrations/1765890000000-CreateCompaniesAndUsers';
+import { CreateClinicalTables1765900000000 } from './migrations/1765900000000-CreateClinicalTables';
 
-export const ENTITIES = [Company, User, UserCompany];
-export const MIGRATIONS = [CreateCompaniesAndUsers1765890000000];
+export const ENTITIES = [
+  Company,
+  User,
+  UserCompany,
+  DentistProfile,
+  Patient,
+  PatientAccount,
+  Anamnesis,
+  Procedure,
+  Report,
+  ReportTooth,
+  ContractTemplate,
+  AuditLog,
+];
+export const MIGRATIONS = [CreateCompaniesAndUsers1765890000000, CreateClinicalTables1765900000000];
 
 /** Opções comuns à aplicação e à CLI de migrations. synchronize fica SEMPRE desligado. */
 export function buildTypeOrmOptions(db: AppConfig['database']): DataSourceOptions {
@@ -23,7 +46,9 @@ export function buildTypeOrmOptions(db: AppConfig['database']): DataSourceOption
     migrationsRun: false,
     timezone: 'Z',
     charset: 'utf8mb4_0900_ai_ci',
-    logging: ['error', 'warn'],
+    // Sem 'error'/'query': o TypeORM registraria a SQL com os parâmetros (CPF, e-mail, dados de saúde).
+    // Erros de banco são registrados pelo HttpExceptionFilter só com o código (ex.: ER_DUP_ENTRY).
+    logging: ['warn', 'migration'],
     extra: { allowPublicKeyRetrieval: db.allowPublicKeyRetrieval },
   };
 }

@@ -1,7 +1,7 @@
 # Arquitetura
 
-Status: **Etapa 2 — proposta para aprovação.** Seções marcadas com ✅ já estão implementadas (módulo de clínicas,
-antecipado a pedido); o restante é o plano das próximas etapas.
+Status: **aprovada na Etapa 2.** Seções marcadas com ✅ já estão implementadas; o restante é o plano das próximas
+etapas.
 
 ## 1. Visão geral
 
@@ -31,6 +31,7 @@ odonto-frontend (React/Vite)  ──HTTP/JSON, Bearer JWT──▶  odonto-backe
 | Rate limit | `@nestjs/throttler` | 6.8.0 |
 | Hash de senha | argon2 (Argon2id) | 0.45.3 |
 | Testes | Jest / ts-jest / supertest | 30.5.2 / 29.4.15 / 7.3.2 |
+| Lint | ESLint / typescript-eslint | 10.17.0 / 8.76.0 |
 | JWT (Etapa 5) | `@nestjs/jwt` + `@nestjs/passport` | a definir na Etapa 5 |
 
 Por que NestJS 11 e não 12: ver [ADR-0007](decisions/0007-nestjs-11.md).
@@ -51,7 +52,8 @@ src/
 │   ├── guards/                  # (Etapa 5) JwtAuthGuard global, RolesGuard
 │   ├── interfaces/              # ApiErrorBody
 │   ├── security/                # PasswordHasher (Argon2id)
-│   ├── tenancy/                 # (Etapa 4) contexto da requisição e repositórios com escopo de clínica
+│   ├── database/                # ✅ colunas padrão (UuidEntity, CreatedAtColumn, UpdatedAtColumn)
+│   ├── tenancy/                 # ✅ contexto da requisição, resolver, repositórios com escopo de clínica
 │   └── validators/              # CNPJ, senha (e CPF na Etapa 6)
 ├── database/
 │   ├── database.module.ts
@@ -62,16 +64,16 @@ src/
 └── modules/
     ├── health/                  # ✅ GET /health
     ├── companies/               # ✅ cadastro de clínica (CNPJ) + 1º administrador
-    ├── users/                   # ✅ entidades (User, UserCompany); CRUD admin na Etapa 6
+    ├── users/                   # ✅ entidades (User, UserCompany, DentistProfile) + repositório; rotas na Etapa 6
     ├── auth/                    # Etapa 5: login, /me, guards
     ├── account/                 # Etapa 6: perfil próprio, e-mail, senha, foto
-    ├── patients/                # Etapa 6: pacientes + anamnese
-    ├── procedures/              # Etapa 6
-    ├── reports/                 # Etapa 6
-    ├── contract-templates/      # Etapa 6: PDF do contrato padrão
+    ├── patients/                # ✅ entidades + repositórios (paciente, anamnese, conta); rotas na Etapa 6
+    ├── procedures/              # ✅ entidade + repositório; rotas na Etapa 6
+    ├── reports/                 # ✅ entidades + repositórios (relatório, dentes); rotas na Etapa 6
+    ├── contract-templates/      # ✅ entidade + repositório; upload na Etapa 6
     ├── client-portal/           # Etapa 6: leitura do paciente
     ├── admin/                   # Etapa 6: painel e metadados de relatórios
-    └── audit/                   # Etapa 6: registro de auditoria
+    └── audit/                   # ✅ AuditService (gravação); uso nas rotas na Etapa 6
 ```
 
 ## 4. Camadas
@@ -85,24 +87,24 @@ src/
 | Entity | Mapeamento da tabela (sem regra de negócio) | `Company`, `User`, `UserCompany` |
 | Migration | Mudanças de schema versionadas; `synchronize` sempre desligado | `CreateCompaniesAndUsers` |
 
-## 5. Modelo de dados planejado
+## 5. Modelo de dados ✅
 
-Decisões aprovadas na Etapa 1 (D1–D15). Detalhes em `database.md` conforme cada tabela é criada.
+Todas as tabelas abaixo existem (Etapa 4). Detalhes em `database.md`.
 
 | Tabela | `company_id` | Observação |
 |---|---|---|
 | `companies` ✅ | — (é o tenant) | CNPJ único, numérico ou alfanumérico |
 | `users` ✅ | — | E-mail único global; cliente não tem clínica |
 | `user_companies` ✅ | sim | Vínculo admin/dentista ↔ clínica (D13) |
-| `dentist_profiles` | sim | CRO, especialidade |
-| `patients` | sim | **Cadastro por clínica** (D1-A); CPF único **por clínica** |
-| `patient_accounts` | sim | Liga a conta do cliente a 1..N cadastros de paciente (D3/D4) |
-| `anamneses` | sim | Uma por paciente (o paciente já é da clínica) |
-| `procedures` | sim | Status, assinatura do contrato na criação |
-| `reports` | sim | `procedure_id` opcional, assinatura do contrato, dentes |
-| `report_teeth` | sim | Dentes FDI do relatório |
-| `contract_templates` | sim | Metadados do PDF por dentista (D6); arquivo no volume |
-| `audit_logs` | sim | Escritas e leituras de dados de saúde (D10) |
+| `dentist_profiles` ✅ | sim | CRO, especialidade |
+| `patients` ✅ | sim | **Cadastro por clínica** (D1-A); CPF único **por clínica** |
+| `patient_accounts` ✅ | sim | Liga a conta do cliente a 1..N cadastros de paciente (D3/D4) |
+| `anamneses` ✅ | sim | Uma por paciente (o paciente já é da clínica) |
+| `procedures` ✅ | sim | Status, assinatura do contrato na criação |
+| `reports` ✅ | sim | `procedure_id` opcional, assinatura do contrato, dentes |
+| `report_teeth` ✅ | sim | Dentes FDI do relatório |
+| `contract_templates` ✅ | sim | Metadados do PDF por dentista (D6); arquivo no volume |
+| `audit_logs` ✅ | sim (NULL em ações sem clínica) | Escritas e leituras de dados de saúde (D10) |
 
 Sem exclusão física de dados clínicos (D11): relatórios, procedimentos, pacientes e anamneses não têm `DELETE`.
 Usuários são desativados (`status = inactive`).

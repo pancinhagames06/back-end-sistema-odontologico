@@ -3,8 +3,9 @@
 API do TCC: NestJS 11 + TypeORM + MySQL 8.4 (Docker Compose), com isolamento por clínica.
 Front-end: `../odonto-frontend`. Regras de trabalho: [`README_DESENVOLVIMENTO_BACKEND.md`](README_DESENVOLVIMENTO_BACKEND.md).
 
-> **Situação:** Etapa 3 (estrutura e infraestrutura) aguardando aprovação. Já funciona: cadastro de clínica com
-> CNPJ (`POST /api/v1/companies`) e health check. Login JWT e os demais módulos vêm nas próximas etapas.
+> **Situação:** Etapa 4 (banco e isolamento por clínica) aguardando aprovação. Já funciona: cadastro de clínica com
+> CNPJ (`POST /api/v1/companies`), health check e todo o schema com isolamento por clínica testado. Login JWT
+> (Etapa 5) e as rotas dos módulos (Etapa 6) vêm a seguir.
 
 ## Pré-requisitos
 
@@ -68,6 +69,7 @@ Detalhes e últimos resultados em [`docs/testing.md`](docs/testing.md).
 | `start:dev` | API com recarga automática |
 | `build` / `start:prod` | Compila para `dist/` / roda a versão compilada |
 | `typecheck` | Checagem de tipos |
+| `lint` · `lint:fix` | ESLint |
 | `migration:run` · `migration:revert` · `migration:show` | Migrations |
 | `test` · `test:e2e` · `test:cov` | Testes |
 

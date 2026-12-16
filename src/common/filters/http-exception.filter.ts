@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
+import { QueryFailedError } from 'typeorm';
 import type { Request, Response } from 'express';
 import { ApiErrorBody } from '../interfaces/api-error.interface';
 import { AppException } from './app.exception';
@@ -61,9 +62,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
       status = exception.status;
       code = DEFAULT_CODES[status] ?? 'BAD_REQUEST';
       message = exception.type === 'entity.too.large' ? DEFAULT_MESSAGES[413] : 'O corpo da requisição não é um JSON válido.';
+    } else if (exception instanceof QueryFailedError) {
+      // A mensagem do MySQL pode conter valores (ex.: "Duplicate entry '…CPF…'"): registra só código e constraint.
+      const driver = exception.driverError as { code?: string; sqlMessage?: string } | undefined;
+      const constraint = /(?:key|CONSTRAINT) [`']([\w.]+)[`']/.exec(driver?.sqlMessage ?? '')?.[1];
+      this.logger.error(`${request.method} ${request.path} -> QueryFailedError ${driver?.code ?? '?'}${constraint ? ` (${constraint})` : ''}`);
     } else {
       const err = exception as Error;
-      this.logger.error(`${request.method} ${request.path} -> ${err?.name ?? 'Error'}: ${err?.message ?? exception}`, err?.stack);
+      this.logger.error(`${request.method} ${request.path} -> ${err?.name ?? 'Error'}: ${err?.message ?? String(exception)}`, err?.stack);
     }
 
     const body: ApiErrorBody = {

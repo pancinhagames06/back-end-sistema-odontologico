@@ -1,4 +1,5 @@
-import { CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import { Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import { CreatedAtColumn } from '../../../common/database/base-columns';
 import { Company } from '../../companies/entities/company.entity';
 import { User } from './user.entity';
 
@@ -24,6 +25,6 @@ export class UserCompany {
   @JoinColumn({ name: 'company_id', foreignKeyConstraintName: 'fk_user_companies_company' })
   company: Company;
 
-  @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 })
+  @CreatedAtColumn()
   createdAt: Date;
 }

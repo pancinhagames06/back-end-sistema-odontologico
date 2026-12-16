@@ -13,8 +13,10 @@ export class DatabaseTimezoneCheck implements OnApplicationBootstrap {
   constructor(private readonly dataSource: DataSource) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    const [row] = await this.dataSource.query('SELECT TIME_TO_SEC(TIMEDIFF(NOW(), UTC_TIMESTAMP())) AS offset_seconds');
-    const offset = Number(row?.offset_seconds ?? 0);
+    const rows: Array<{ offset_seconds: number | string | null }> = await this.dataSource.query(
+      'SELECT TIME_TO_SEC(TIMEDIFF(NOW(), UTC_TIMESTAMP())) AS offset_seconds',
+    );
+    const offset = Number(rows[0]?.offset_seconds ?? 0);
     if (offset !== 0) {
       const message =
         `O MySQL está com fuso diferente de UTC (diferença de ${offset / 3600} h). ` +
