@@ -52,6 +52,7 @@
 | `CANNOT_DEACTIVATE_SELF` · `CLIENT_ACCOUNT_SHARED` · `PATIENT_HAS_ACCOUNT` | 409 | administração de usuários; ver `modules/users.md` |
 | `PATIENT_CPF_TAKEN` | 409 | CPF já cadastrado nesta clínica (pacientes e usuários) |
 | `ANAMNESIS_NOT_FOUND` | 404 | a clínica ainda não registrou a anamnese do paciente |
+| `PROCEDURE_NOT_RESPONSIBLE` | 403 | só o dentista responsável altera o procedimento (R16) |
 | `CLIENT_DATA_SELF_ONLY` | 409 | admin tentou editar dados pessoais de cliente (D19) |
 | `INVALID_PASSWORD` | 400 | senha de confirmação errada (ex.: troca de e-mail); 400 para o front não encerrar a sessão |
 | `TOKEN_MISSING` · `TOKEN_INVALID` · `TOKEN_EXPIRED` · `SESSION_INVALID` | 401 | ver `authentication.md` |

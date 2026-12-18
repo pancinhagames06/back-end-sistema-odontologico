@@ -1,6 +1,6 @@
 # Módulo de conta (`/me`)
 
-Status: **implementado e testado junto da Etapa 6.2** (aguardando aprovação). Tela do front: Configurações.
+Status: **implementado junto da Etapa 6.2 — aprovado** (2026-12-18). Tela do front: Configurações.
 
 Rotas do **próprio usuário**: o alcance vem sempre do token; nenhum id é aceito no corpo ("Campo não permitido.").
 

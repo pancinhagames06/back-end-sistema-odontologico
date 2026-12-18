@@ -1,6 +1,6 @@
 # Módulo de pacientes e anamnese (dentista)
 
-Status: **Etapa 6.2 — implementado e testado** (aguardando aprovação). Telas do front: Pacientes, Adicionar
+Status: **Etapa 6.2 — aprovada** (2026-12-18). Telas do front: Pacientes, Adicionar
 paciente, Dados do cliente, Anamnese.
 
 Todas as rotas exigem perfil **dentista** (`@Roles(UserRole.Dentist)`). Admin e cliente recebem 403

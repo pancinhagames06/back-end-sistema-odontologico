@@ -37,7 +37,7 @@ apagam e recriam as tabelas).
   conhecidos; `15m` → 900.
 - **RolesGuard** (3): sem `@Roles` libera; perfil errado ou sem contexto → `FORBIDDEN_ROLE`.
 
-### E2E (169) — MySQL real
+### E2E (184) — MySQL real
 - **Cadastro de clínica** (17) + **health/404** (2) + **limite do cadastro** (1): ver ADR-0005.
 - **Isolamento por clínica** (32, `tenancy.e2e-spec.ts`):
   - leitura: A só vê A; B não existe para A (id, count, exists); condições "OU" presas à clínica; filtro com
@@ -100,6 +100,14 @@ apagam e recriam as tabelas).
   CPF, filtro de acesso, paginação; outra clínica não aparece nem recebe acesso; criar acesso com os dados do cadastro
   (o paciente entra e vê os próprios dados); paciente com acesso 409; senha fraca 400; e-mail do cadastro em uso 409 e
   outro e-mail de acesso funciona.
+- **Procedimentos** (15, `procedures.e2e-spec.ts`): só dentista; criação em andamento com dentista, clínica e assinatura
+  definidos pelo servidor e auditada; sem contrato confirmado (ausente, `false`, `"true"`, `1`) 400 sem criar; nome
+  obrigatório; dados de controle forjados recusados; paciente de outra clínica 400 sem revelar; nome do PDF vem do
+  contrato padrão do próprio dentista; todos os dentistas da clínica veem, em andamento primeiro e mais recentes antes,
+  outra clínica não vê; busca por procedimento e paciente, status, paciente, só os meus, paginação, query inválida;
+  contagem de relatórios; 404; edição pelo responsável (`""` apaga, sem mudança não audita); outro dentista 403 e outra
+  clínica 404 sem mudar nada; campos de controle recusados na edição; concluir e reabrir com data, idempotente e
+  auditado, status inválido 400; assinatura preservada.
 - **Minha conta** (11, `account.e2e-spec.ts`): dados pessoais só do cliente (dentista e admin 403); leitura com
   quantidade de clínicas; o paciente altera nome, telefone e nascimento e **os cadastros das duas clínicas** recebem
   (o dentista da outra clínica já vê); `""`/`null` apagam; sem mudança não audita; **CPF e e-mail recusados**; validação;
@@ -125,5 +133,6 @@ bloqueado): conferir no computador do solicitante.
 | 2026-12-16 | Windows do solicitante, MySQL 8.4 — Etapa 5.1 | — | 112/112 (informado pelo solicitante) |
 | 2026-12-16 | Node 22.23, MySQL 8.0.46 (UTC) — Etapa 6.1 | 57/57 | 137/137 |
 | 2026-12-18 | Node 22.23, MySQL 8.0.46 (UTC), processo no fuso de São Paulo — Etapa 6.2 + D19 + D20 | 62/62 | 169/169 |
+| 2026-12-18 | idem — Etapa 6.3 | 62/62 | 184/184 |
 
 > A suíte e2e foi confirmada no MySQL 8.4 do `compose.yaml`, no computador do solicitante.
