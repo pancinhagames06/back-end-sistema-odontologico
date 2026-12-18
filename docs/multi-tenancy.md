@@ -17,7 +17,7 @@ na Etapa 5: o guard de autenticação chamará `TenantContextResolver.resolve()`
 | Tabela | Por que não tem `company_id` | Como é protegida |
 |---|---|---|
 | `companies` | É o próprio tenant | Leitura só da clínica do contexto; criação apenas pelo cadastro público |
-| `users` | O e-mail é único no sistema (login) e o cliente pode ser atendido por várias clínicas | Admin só vê usuários vinculados à sua clínica (via `user_companies` ou `patient_accounts`) |
+| `users` | O e-mail é único no sistema (login) e o cliente pode ser atendido por várias clínicas | Admin só vê usuários vinculados à sua clínica (via `user_companies` ou `patient_accounts`), na consulta `UsersService.scopedQuery`; fora disso, 404 (testado em `users.e2e-spec.ts`). Conta de cliente usada por duas clínicas não tem nome, e-mail e status alterados por nenhum admin |
 | `auth_sessions`, `auth_refresh_tokens`, `password_reset_tokens` | Pertencem ao usuário (login, sessão, senha), antes de existir contexto de clínica | Acessadas só pelo módulo de autenticação, sempre por hash do token ou id da sessão do próprio token; a sessão guarda a clínica do login e o guard confere que é a mesma do token |
 
 **Portal do cliente (cross-tenant controlado, D2 — [ADR-0002](decisions/0002-portal-do-cliente.md)).**

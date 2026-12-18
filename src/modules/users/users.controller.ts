@@ -1,0 +1,85 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Request } from 'express';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { CreateUserDto, ListUsersQueryDto, UpdateUserDto, UpdateUserStatusDto } from './dto/user-input.dto';
+import { CreateUserResponseDto, UserDetailDto, UserListResponseDto } from './dto/user-response.dto';
+import { UserRole } from './entities/user.entity';
+import { UsersService } from './users.service';
+
+const uuid = new ParseUUIDPipe({ version: '4', errorHttpStatusCode: HttpStatus.NOT_FOUND });
+
+@ApiTags('Usuários (admin)')
+@ApiBearerAuth()
+@ApiForbiddenResponse({ description: 'FORBIDDEN_ROLE: só administrador.' })
+@Roles(UserRole.Admin)
+@Controller('users')
+export class UsersController {
+  constructor(private readonly users: UsersService) {}
+
+  @Get()
+  @ApiOperation({
+    summary: 'Listar usuários da clínica',
+    description: 'Admins e dentistas da clínica e clientes com cadastro de paciente nela. Ordem: nome.',
+  })
+  @ApiOkResponse({ type: UserListResponseDto })
+  list(@Query() query: ListUsersQueryDto): Promise<UserListResponseDto> {
+    return this.users.list(query);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Detalhe do usuário' })
+  @ApiOkResponse({ type: UserDetailDto })
+  @ApiNotFoundResponse({ description: 'Inexistente ou de outra clínica.' })
+  get(@Param('id', uuid) id: string): Promise<UserDetailDto> {
+    return this.users.get(id);
+  }
+
+  @Post()
+  @ApiOperation({
+    summary: 'Criar usuário',
+    description:
+      'Dentista (CRO e especialidade), cliente (CPF; telefone opcional) ou administrador, sempre na clínica do ' +
+      'administrador. Cliente: se o CPF já tem cadastro de paciente na clínica, a conta é ligada a ele; se o ' +
+      'e-mail já é de um cliente de outra clínica com o mesmo CPF, a conta existente é ligada.',
+  })
+  @ApiCreatedResponse({ type: CreateUserResponseDto })
+  @ApiBadRequestResponse({ description: 'VALIDATION_ERROR' })
+  @ApiConflictResponse({ description: 'USER_EMAIL_TAKEN ou PATIENT_HAS_ACCOUNT' })
+  create(@Body() dto: CreateUserDto, @Req() req: Request): Promise<CreateUserResponseDto> {
+    return this.users.create(dto, req.ip ?? null);
+  }
+
+  @Patch(':id')
+  @ApiOperation({
+    summary: 'Editar usuário',
+    description: 'Só os campos enviados mudam. O cargo não muda. Senha: só pelo próprio usuário.',
+  })
+  @ApiOkResponse({ type: UserDetailDto })
+  @ApiConflictResponse({ description: 'USER_EMAIL_TAKEN, PATIENT_CPF_TAKEN ou CLIENT_ACCOUNT_SHARED' })
+  update(@Param('id', uuid) id: string, @Body() dto: UpdateUserDto, @Req() req: Request): Promise<UserDetailDto> {
+    return this.users.update(id, dto, req.ip ?? null);
+  }
+
+  @Patch(':id/status')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Desativar ou reativar',
+    description: 'Desativar encerra todas as sessões do usuário na hora. Não há exclusão (D11).',
+  })
+  @ApiOkResponse({ type: UserDetailDto })
+  @ApiConflictResponse({ description: 'CANNOT_DEACTIVATE_SELF ou CLIENT_ACCOUNT_SHARED' })
+  setStatus(@Param('id', uuid) id: string, @Body() dto: UpdateUserStatusDto, @Req() req: Request): Promise<UserDetailDto> {
+    return this.users.setStatus(id, dto.status, req.ip ?? null);
+  }
+}

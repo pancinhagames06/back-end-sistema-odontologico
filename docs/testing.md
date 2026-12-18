@@ -35,7 +35,7 @@ apagam e recriam as tabelas).
   conhecidos; `15m` → 900.
 - **RolesGuard** (3): sem `@Roles` libera; perfil errado ou sem contexto → `FORBIDDEN_ROLE`.
 
-### E2E (112) — MySQL real
+### E2E (137) — MySQL real
 - **Cadastro de clínica** (17) + **health/404** (2) + **limite do cadastro** (1): ver ADR-0005.
 - **Isolamento por clínica** (32, `tenancy.e2e-spec.ts`):
   - leitura: A só vê A; B não existe para A (id, count, exists); condições "OU" presas à clínica; filtro com
@@ -75,6 +75,16 @@ apagam e recriam as tabelas).
   novo invalida o anterior; limite de 3 por hora; senha fraca e token malformado sem gastar o link; conta desativada
   depois do pedido.
 - **Limite do login** (1): 429 depois do limite.
+- **Usuários / admin** (25, `users.e2e-spec.ts`): só admin (401/403); lista só da clínica, nas duas clínicas, em
+  ordem de nome; busca sem acento e maiúsculas, `%` e `_` como texto, cargo, status; paginação e query inválida;
+  `companyId` na query ou no corpo recusado; detalhe de outra clínica / inexistente / id inválido → 404; criação de
+  dentista (vínculo, perfil, login, auditoria), admin e cliente; validação por cargo; e-mail duplicado (também em 5
+  criações simultâneas: 1×201, 4×409); cliente ligado a paciente já cadastrado, paciente com conta (409), conta de
+  outra clínica ligada só com e-mail **e** CPF iguais (senha ignorada), transação desfeita no erro; edição parcial,
+  campo de outro cargo, e-mail em uso, cargo imutável, cliente com nome/e-mail sincronizados no cadastro, CPF em uso,
+  conta compartilhada bloqueada sem tocar a outra clínica, edição em outra clínica → 404; desativar corta access e
+  refresh na hora e bloqueia login, reativar devolve, auditoria; admin não se desativa; status repetido; status
+  inválido.
 
 ### Verificação manual com SMTP de verdade
 API compilada (`node dist/main.js`) apontando para um servidor SMTP local mínimo: cadastro → login (cookie
@@ -92,5 +102,7 @@ bloqueado): conferir no computador do solicitante.
 | 2026-12-16 | Node 22.23, MySQL 8.0.46 (UTC) — Etapa 4 | 34/34 | 55/55 |
 | 2026-12-16 | Node 22.23, MySQL 8.0.46 (UTC) — Etapa 5 | 55/55 | 87/87 |
 | 2026-12-16 | Node 22.23, MySQL 8.0.46 (UTC) — Etapa 5.1 | 57/57 | 112/112 |
+| 2026-12-16 | Windows do solicitante, MySQL 8.4 — Etapa 5.1 | — | 112/112 (informado pelo solicitante) |
+| 2026-12-16 | Node 22.23, MySQL 8.0.46 (UTC) — Etapa 6.1 | 57/57 | 137/137 |
 
 > A suíte e2e foi confirmada no MySQL 8.4 do `compose.yaml`, no computador do solicitante.

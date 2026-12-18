@@ -46,12 +46,13 @@
 |---|---|---|
 | `VALIDATION_ERROR` | 400 | campos inválidos (`fields`) |
 | `RESET_TOKEN_INVALID` | 400 | link de redefinição de senha inválido, usado ou vencido |
+| `CANNOT_DEACTIVATE_SELF` · `CLIENT_ACCOUNT_SHARED` · `PATIENT_HAS_ACCOUNT` · `PATIENT_CPF_TAKEN` | 409 | administração de usuários; ver `modules/users.md` |
 | `TOKEN_MISSING` · `TOKEN_INVALID` · `TOKEN_EXPIRED` · `SESSION_INVALID` | 401 | ver `authentication.md` |
 | `INVALID_CREDENTIALS` | 401 | login com e-mail inexistente ou senha errada |
 | `REFRESH_MISSING` · `REFRESH_INVALID` · `REFRESH_EXPIRED` | 401 | renovação da sessão (`/auth/refresh`); ver `authentication.md` |
 | `ACCOUNT_INACTIVE` · `ACCESS_UNAVAILABLE` · `FORBIDDEN_ROLE` | 403 | conta/clínica sem acesso; perfil sem permissão |
 | `NOT_FOUND` | 404 | rota ou recurso inexistente (ou de outra clínica) |
-| `COMPANY_CNPJ_TAKEN` · `USER_EMAIL_TAKEN` | 409 | duplicidade no cadastro de clínica |
+| `COMPANY_CNPJ_TAKEN` · `USER_EMAIL_TAKEN` | 409 | duplicidade no cadastro de clínica ou de usuário |
 | `TOO_MANY_REQUESTS` | 429 | limite de requisições |
 | `INTERNAL_ERROR` | 500 | erro inesperado (detalhe só no log) |
 

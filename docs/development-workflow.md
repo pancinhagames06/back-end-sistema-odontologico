@@ -9,8 +9,8 @@ Segue `README_DESENVOLVIMENTO_BACKEND.md`: uma etapa por vez, com aprovação ex
 | 3 — Estrutura e infraestrutura | ✅ aprovada (2026-12-16) |
 | 4 — Banco e multi-tenancy | ✅ aprovada (2026-12-16) |
 | 5 — Autenticação | ✅ aprovada (2026-12-16) |
-| 5.1 — Refresh token e recuperação de senha | ⏳ aguardando aprovação |
-| 6 — Módulos | Clínicas: cadastro público ✅ (antecipado a pedido) |
+| 5.1 — Refresh token e recuperação de senha | ✅ aprovada (2026-12-16) |
+| 6 — Módulos | Clínicas: cadastro público ✅ (antecipado a pedido) · 6.1 Usuários ⏳ aguardando aprovação · depois: pacientes e anamnese, procedimentos, relatórios, contrato padrão, portal do cliente, painel do admin |
 | 7 — Revisão | Pendente |
 | 8 — Execução local e demonstração (D16: sem produção) | Pendente |
 

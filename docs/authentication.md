@@ -1,6 +1,6 @@
 # Autenticação e autorização
 
-Status: **Etapa 5 aprovada; Etapa 5.1 (refresh token e recuperação de senha) implementada e testada** (aguardando aprovação).
+Status: **Etapas 5 e 5.1 aprovadas** (2026-12-16).
 
 ## 1. Senhas
 

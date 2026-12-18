@@ -11,7 +11,7 @@
 | [0007](0007-nestjs-11.md) | NestJS 11 em vez de 12 | Aprovada |
 | [0008](0008-cnpj-alfanumerico.md) | Suporte ao CNPJ alfanumérico | Aprovada |
 | [0009](0009-fks-compostas-por-clinica.md) | Isolamento também no banco com FKs compostas | Aprovada (Etapa 4) |
-| [0010](0010-refresh-token-e-recuperacao-de-senha.md) | Refresh token em cookie httpOnly e recuperação de senha por e-mail | Proposta (Etapa 5.1, substitui D8) |
+| [0010](0010-refresh-token-e-recuperacao-de-senha.md) | Refresh token em cookie httpOnly e recuperação de senha por e-mail | Aprovada (Etapa 5.1, substitui D8) |
 
 Outras decisões aprovadas na Etapa 1, sem ADR próprio: D8 (recuperação de senha sem e-mail — substituída pela ADR-0010), D12 (integração do
 front como etapa própria), D13 (1 clínica por usuário, com tabela de vínculo), D14 (categoria do relatório definida

@@ -202,6 +202,8 @@ Cada item traz a minha recomendação. Nada será assumido sem a sua resposta.
 | **D14** | **Categoria do relatório**: hoje é fixa ("Atendimento" ou "Acompanhamento", definida pelo sistema). | Simples de manter. | Manter definida pelo servidor. |
 | **D15** | **Paginação**: o front lista tudo de uma vez. | Convenção de API. | Paginação padrão (`page`, `pageSize`, máx. 100) em todas as listas. Ajusto o front quando houver integração. |
 | **D16** [DEFINIDA PELO SOLICITANTE, 2026-12-16] | **Finalidade do projeto** | É um TCC: não vai para produção. | Segue o mesmo processo por etapas. Boas práticas de segurança já implementadas ficam (fazem parte do que o TCC demonstra), mas não se adiciona infraestrutura só de produção (TLS, deploy em nuvem, monitoramento, backups, SMTP real). A Etapa 8 vira "execução local e demonstração". |
+| **D17** [PROPOSTA, Etapa 6.1] | **Validação do CPF** | O front aceita qualquer CPF com 11 dígitos e usa dados fictícios (ex.: `00000000000`). | Validar só a forma (11 dígitos), igual ao front. Validar dígitos verificadores recusaria os dados de exemplo. |
+| **D18** [PROPOSTA, Etapa 6.1] | **Conta de cliente criada pelo admin** (detalha D3/D4) | O front cria um paciente novo a cada cliente. | Ligar pelo CPF do cadastro da clínica; criar o cadastro se não existir; reaproveitar a conta de outra clínica só se e-mail **e** CPF baterem; conta compartilhada não tem nome, e-mail e status alterados por admin. Ver `modules/users.md`. |
 
 ---
 
