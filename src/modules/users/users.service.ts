@@ -17,6 +17,7 @@ import { User, UserRole, UserStatus } from './entities/user.entity';
 import {
   cannotDeactivateSelf,
   clientAccountShared,
+  clientDataSelfOnly,
   fieldNotForRole,
   patientCpfTaken,
   patientHasAccount,
@@ -25,7 +26,6 @@ import {
 } from './users.errors';
 
 const DENTIST_FIELDS = ['cro', 'specialty'] as const;
-const CLIENT_FIELDS = ['cpf', 'phone'] as const;
 
 /**
  * Administração de usuários da clínica (R19, R20). Só o admin chega aqui (@Roles no controller).
@@ -105,6 +105,8 @@ export class UsersService {
 
   async update(id: string, dto: UpdateUserDto, ip: string | null): Promise<UserDetailDto> {
     const user = await this.findInScope(id);
+    // D19: dados pessoais do cliente só pelo próprio paciente, na conta dele (/me/personal-data).
+    if (user.role === UserRole.Client) throw clientDataSelfOnly();
     rejectFieldsOfOtherRoles(user.role, dto);
 
     try {
@@ -112,21 +114,6 @@ export class UsersService {
         const accountPatch: Partial<Pick<User, 'name' | 'email'>> = {};
         if (dto.name !== undefined && dto.name !== user.name) accountPatch.name = dto.name;
         if (dto.email !== undefined && dto.email !== user.email) accountPatch.email = dto.email;
-
-        if (user.role === UserRole.Client) {
-          const { account, shared } = await this.clientLink(user.id, manager);
-          if (shared && Object.keys(accountPatch).length > 0) throw clientAccountShared();
-          const patientPatch: Partial<Pick<Patient, 'name' | 'email' | 'cpf' | 'phone'>> = { ...accountPatch };
-          if (dto.cpf !== undefined) patientPatch.cpf = dto.cpf;
-          if (dto.phone !== undefined) patientPatch.phone = dto.phone;
-          if (Object.keys(patientPatch).length > 0) {
-            if (patientPatch.cpf) {
-              const other = await this.patients.withManager(manager).findOne({ cpf: patientPatch.cpf });
-              if (other && other.id !== account.patientId) throw patientCpfTaken();
-            }
-            await this.patients.withManager(manager).updateById(account.patientId, patientPatch);
-          }
-        }
 
         if (user.role === UserRole.Dentist && (dto.cro !== undefined || dto.specialty !== undefined)) {
           await this.dentistProfiles.withManager(manager).update(
@@ -202,7 +189,14 @@ export class UsersService {
     const patient =
       existingPatient ??
       (await patients.save(
-        patients.create({ name: dto.name, email: dto.email, cpf: dto.cpf!, phone: dto.phone ?? null, createdBy: ctx.userId }),
+        patients.create({
+          name: dto.name,
+          email: dto.email,
+          cpf: dto.cpf!,
+          phone: dto.phone ?? null,
+          birthDate: dto.birthDate ?? null,
+          createdBy: ctx.userId,
+        }),
       ));
     await accounts.save(accounts.create({ userId, patientId: patient.id }));
     return { userId, linked };
@@ -275,11 +269,8 @@ function toSummary(user: User): UserSummaryDto {
 }
 
 function rejectFieldsOfOtherRoles(role: UserRole, dto: UpdateUserDto): void {
-  const allowed: readonly string[] =
-    role === UserRole.Dentist ? DENTIST_FIELDS : role === UserRole.Client ? CLIENT_FIELDS : [];
-  const invalid = [...DENTIST_FIELDS, ...CLIENT_FIELDS].filter(
-    (field) => dto[field] !== undefined && !allowed.includes(field),
-  );
+  if (role === UserRole.Dentist) return;
+  const invalid = DENTIST_FIELDS.filter((field) => dto[field] !== undefined);
   if (invalid.length > 0) throw fieldNotForRole(invalid);
 }
 

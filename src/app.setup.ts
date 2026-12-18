@@ -25,7 +25,8 @@ export function configureApp(app: NestExpressApplication): INestApplication {
       whitelist: true,
       forbidNonWhitelisted: true, // ex.: company_id no corpo é recusado
       transform: true,
-      stopAtFirstError: true,
+      // Coleta todos os erros de cada campo; validation-exception.factory escolhe a mensagem mais útil.
+      stopAtFirstError: false,
       exceptionFactory: validationExceptionFactory,
     }),
   );

@@ -42,8 +42,8 @@ autenticação JWT, MySQL e isolamento por clínica.
 
 | Perfil | Vínculo com empresa (hoje no front) | O que faz |
 |---|---|---|
-| **Administrador** (`admin`) | Exatamente 1 clínica | Gerencia usuários da clínica (criar, editar, desativar, reativar); vê painel com contagens; vê **metadados** dos relatórios da clínica, **nunca o conteúdo clínico** nem anamneses. |
-| **Dentista** (`dentist`) | Exatamente 1 clínica; tem CRO e especialidade | Cadastra pacientes, registra anamnese da sua clínica, cria/edita relatórios, cria/gerencia procedimentos, envia o contrato padrão (PDF). |
+| **Administrador** (`admin`) | Exatamente 1 clínica | Recepção: **cadastra pacientes** antes da consulta e vê só nome, CPF mascarado e se têm acesso (D20); gerencia usuários da clínica (criar, editar, desativar, reativar); vê painel com contagens; vê **metadados** dos relatórios da clínica, **nunca o conteúdo clínico** nem anamneses. |
+| **Dentista** (`dentist`) | Exatamente 1 clínica; tem CRO e especialidade | Busca os pacientes da clínica (cadastrados pela recepção, D20), registra anamnese da sua clínica, cria/edita relatórios, cria/gerencia procedimentos, envia o contrato padrão (PDF). |
 | **Cliente** (`client`) | **Nenhuma clínica direta**: vinculado a um paciente | Lê os relatórios **compartilhados** com ele, de **todas** as clínicas que o atendem. |
 
 Regras de conta já existentes no front:
@@ -91,7 +91,8 @@ User (client) ── 1:1 ── Patient   (sem company_id; escopo pelo paciente 
 
 ### 5.1 Pacientes e anamnese
 - R1. Dentista só vê pacientes vinculados à **sua** clínica.
-- R2. Paciente criado pelo dentista nasce vinculado à clínica do dentista (servidor define a clínica).
+- R2. Paciente cadastrado pela recepção/admin nasce vinculado à clínica do admin (servidor define a clínica). O dentista
+  não cadastra pacientes (D20).
 - R3. CPF duplicado: se o paciente já é da clínica → "Já existe um paciente com este CPF na sua clínica."; se é de
   outra clínica → mensagem genérica, **sem revelar** o paciente.
 - R4. Anamnese é por clínica: cada clínica registra e vê **apenas a sua**. Admin e cliente não acessam anamnese.
@@ -202,8 +203,10 @@ Cada item traz a minha recomendação. Nada será assumido sem a sua resposta.
 | **D14** | **Categoria do relatório**: hoje é fixa ("Atendimento" ou "Acompanhamento", definida pelo sistema). | Simples de manter. | Manter definida pelo servidor. |
 | **D15** | **Paginação**: o front lista tudo de uma vez. | Convenção de API. | Paginação padrão (`page`, `pageSize`, máx. 100) em todas as listas. Ajusto o front quando houver integração. |
 | **D16** [DEFINIDA PELO SOLICITANTE, 2026-12-16] | **Finalidade do projeto** | É um TCC: não vai para produção. | Segue o mesmo processo por etapas. Boas práticas de segurança já implementadas ficam (fazem parte do que o TCC demonstra), mas não se adiciona infraestrutura só de produção (TLS, deploy em nuvem, monitoramento, backups, SMTP real). A Etapa 8 vira "execução local e demonstração". |
-| **D17** [PROPOSTA, Etapa 6.1] | **Validação do CPF** | O front aceita qualquer CPF com 11 dígitos e usa dados fictícios (ex.: `00000000000`). | Validar só a forma (11 dígitos), igual ao front. Validar dígitos verificadores recusaria os dados de exemplo. |
-| **D18** [PROPOSTA, Etapa 6.1] | **Conta de cliente criada pelo admin** (detalha D3/D4) | O front cria um paciente novo a cada cliente. | Ligar pelo CPF do cadastro da clínica; criar o cadastro se não existir; reaproveitar a conta de outra clínica só se e-mail **e** CPF baterem; conta compartilhada não tem nome, e-mail e status alterados por admin. Ver `modules/users.md`. |
+| **D17** [APROVADA, 2026-12-18] | **Validação do CPF** | O front aceita qualquer CPF com 11 dígitos e usa dados fictícios (ex.: `00000000000`). | Validar só a forma (11 dígitos), igual ao front. Validar dígitos verificadores recusaria os dados de exemplo. |
+| **D18** [APROVADA, 2026-12-18] | **Conta de cliente criada pelo admin** (detalha D3/D4) | O front cria um paciente novo a cada cliente. | Ligar pelo CPF do cadastro da clínica; criar o cadastro se não existir; reaproveitar a conta de outra clínica só se e-mail **e** CPF baterem; conta compartilhada não tem nome, e-mail e status alterados por admin. Ver `modules/users.md`. |
+| **D19** [DEFINIDA PELO SOLICITANTE, 2026-12-18] | **Quem altera os dados pessoais do paciente** | Só o próprio paciente, pela conta dele. | Dentista e admin não editam. O paciente altera nome, telefone, nascimento e e-mail (este com senha); o **CPF é fixo**. A alteração vale para a conta e para os cadastros de todas as clínicas que o atendem. Paciente sem conta: o admin cria a conta (D18) e o paciente corrige. Ver `modules/account.md`. |
+| **D20** [DEFINIDA PELO SOLICITANTE, 2026-12-18] | **Quem cadastra o paciente** | A recepção (admin) cadastra antes da consulta; o dentista só busca o paciente e registra a anamnese, depois segue o fluxo dos relatórios. | O dentista deixa de cadastrar (rota e tela removidas). O cadastro da recepção cria o paciente e a conta de acesso (dados pessoais + senha inicial). A recepção vê só nome, CPF mascarado e se o paciente tem acesso; pode criar o acesso de quem ainda não tem. A anamnese não é mais preenchida no cadastro. |
 
 ---
 

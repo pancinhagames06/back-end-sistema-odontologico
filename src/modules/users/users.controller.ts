@@ -63,10 +63,12 @@ export class UsersController {
   @Patch(':id')
   @ApiOperation({
     summary: 'Editar usuário',
-    description: 'Só os campos enviados mudam. O cargo não muda. Senha: só pelo próprio usuário.',
+    description:
+      'Admin ou dentista: só os campos enviados mudam; o cargo não muda; senha só pelo próprio usuário. ' +
+      'Cliente: 409 CLIENT_DATA_SELF_ONLY (só o paciente altera os próprios dados, D19).',
   })
   @ApiOkResponse({ type: UserDetailDto })
-  @ApiConflictResponse({ description: 'USER_EMAIL_TAKEN, PATIENT_CPF_TAKEN ou CLIENT_ACCOUNT_SHARED' })
+  @ApiConflictResponse({ description: 'USER_EMAIL_TAKEN ou CLIENT_DATA_SELF_ONLY' })
   update(@Param('id', uuid) id: string, @Body() dto: UpdateUserDto, @Req() req: Request): Promise<UserDetailDto> {
     return this.users.update(id, dto, req.ip ?? null);
   }

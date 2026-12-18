@@ -26,6 +26,14 @@ export const clientAccountShared = () =>
     'Esta conta também é usada por outra clínica. Nome, e-mail e status só podem ser alterados pelo próprio cliente.',
   );
 
+/** D19: só o próprio paciente altera os dados pessoais, pela conta dele. */
+export const clientDataSelfOnly = () =>
+  new AppException(
+    HttpStatus.CONFLICT,
+    'CLIENT_DATA_SELF_ONLY',
+    'Os dados pessoais do cliente só podem ser alterados pelo próprio paciente, na conta dele.',
+  );
+
 export const fieldNotForRole = (fields: string[]) =>
   new ValidationException(Object.fromEntries(fields.map((field) => [field, 'Campo não se aplica a este cargo.'])));
 

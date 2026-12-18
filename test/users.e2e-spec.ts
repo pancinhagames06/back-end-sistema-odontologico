@@ -201,33 +201,27 @@ describe('Usuários (administração da clínica)', () => {
       expect(await db.getRepository(AuditLog).count({ where: { action: 'user.update', entityId: body.user.id } })).toBe(1);
     });
 
-    it('campo de outro cargo: 400; e-mail em uso: 409; cargo não muda', async () => {
+    it('campo de outro cargo ou que não existe mais: 400; e-mail em uso: 409; cargo não muda', async () => {
       const res = await patch(w.dentistA.id, { cpf: '12345678901', phone: '11999998888' }).expect(400);
-      expect(res.body.fields).toEqual({ cpf: 'Campo não se aplica a este cargo.', phone: 'Campo não se aplica a este cargo.' });
-      expect((await patch(w.adminA.id, { cro: 'x' }).expect(400)).body.fields.cro).toBeDefined();
+      expect(res.body.fields).toEqual({ cpf: 'Campo não permitido.', phone: 'Campo não permitido.' });
+      expect((await patch(w.adminA.id, { cro: 'x' }).expect(400)).body.fields).toEqual({ cro: 'Campo não se aplica a este cargo.' });
       expect((await patch(w.dentistA.id, { email: w.dentistB.email }).expect(409)).body.code).toBe('USER_EMAIL_TAKEN');
       expect((await patch(w.dentistA.id, { role: 'admin' }).expect(400)).body.fields.role).toBe('Campo não permitido.');
     });
 
-    it('cliente só desta clínica: nome/e-mail mudam na conta e no cadastro; telefone vazio apaga', async () => {
+    it('cliente: o admin não altera dados pessoais (D19); nada muda na conta nem no cadastro', async () => {
       const { body } = await create(newClient).expect(201);
-      const res = await patch(body.user.id, { name: 'Ana Maria', email: 'ana.maria@teste.test', phone: '' }).expect(200);
-      expect(res.body).toMatchObject({ name: 'Ana Maria', email: 'ana.maria@teste.test', client: { phone: null } });
-      expect(await db.getRepository(Patient).findOneByOrFail({ id: body.user.client.patientId })).toMatchObject({ name: 'Ana Maria', email: 'ana.maria@teste.test', phone: null });
-      await login('ana.maria@teste.test');
-    });
-
-    it('cliente: CPF de outro paciente da clínica: 409 PATIENT_CPF_TAKEN', async () => {
-      const { body } = await create(newClient).expect(201);
-      expect((await patch(body.user.id, { cpf: '22222222222' }).expect(409)).body.code).toBe('PATIENT_CPF_TAKEN');
-    });
-
-    it('conta compartilhada com outra clínica: nome/e-mail bloqueados (409), telefone do cadastro desta clínica muda', async () => {
-      expect((await patch(w.client.id, { name: 'Trocado' }).expect(409)).body.code).toBe('CLIENT_ACCOUNT_SHARED');
-      await patch(w.client.id, { phone: '11977776666' }).expect(200);
-      expect((await db.getRepository(Patient).findOneByOrFail({ id: w.patientA1.id })).phone).toBe('11977776666');
-      expect((await db.getRepository(Patient).findOneByOrFail({ id: w.patientB1.id })).phone).toBeNull(); // outra clínica intacta
-      expect((await db.getRepository(User).findOneByOrFail({ id: w.client.id })).name).toBe('Cliente X');
+      for (const target of [body.user.id as string, w.client.id]) {
+        const res = await patch(target, { name: 'Trocado', email: 'trocado@teste.test' }).expect(409);
+        expect(res.body).toMatchObject({
+          code: 'CLIENT_DATA_SELF_ONLY',
+          message: 'Os dados pessoais do cliente só podem ser alterados pelo próprio paciente, na conta dele.',
+        });
+        await patch(target, {}).expect(409);
+      }
+      expect(await db.getRepository(User).findOneByOrFail({ id: body.user.id as string })).toMatchObject({ name: 'Ana Paciente', email: 'ana@teste.test' });
+      expect((await db.getRepository(Patient).findOneByOrFail({ id: body.user.client.patientId as string })).name).toBe('Ana Paciente');
+      expect(await db.getRepository(AuditLog).count({ where: { action: 'user.update' } })).toBe(0);
     });
 
     it('usuário de outra clínica: 404 e nada muda', async () => {

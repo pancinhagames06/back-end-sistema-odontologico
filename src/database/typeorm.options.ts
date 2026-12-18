@@ -56,6 +56,9 @@ export function buildTypeOrmOptions(db: AppConfig['database']): DataSourceOption
     synchronize: false,
     migrationsRun: false,
     timezone: 'Z',
+    // Colunas DATE (ex.: nascimento) chegam como texto 'YYYY-MM-DD'. Sem isso o driver cria um Date à meia-noite
+    // UTC e a data "volta um dia" em computadores com fuso negativo (ex.: São Paulo).
+    dateStrings: ['DATE'],
     charset: 'utf8mb4_0900_ai_ci',
     // Sem 'error'/'query': o TypeORM registraria a SQL com os parâmetros (CPF, e-mail, dados de saúde).
     // Erros de banco são registrados pelo HttpExceptionFilter só com o código (ex.: ER_DUP_ENTRY).

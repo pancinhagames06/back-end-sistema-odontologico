@@ -69,6 +69,10 @@ export abstract class TenantScopedRepository<T extends TenantOwned> {
     return this.repository.findOne({ ...options, where: this.scoped(where) });
   }
 
+  async findAndCount(options: FindManyOptions<T> = {}): Promise<[T[], number]> {
+    return this.repository.findAndCount({ ...options, where: this.scoped(options.where) });
+  }
+
   async count(where?: Where<T>): Promise<number> {
     return this.repository.count({ where: this.scoped(where) });
   }

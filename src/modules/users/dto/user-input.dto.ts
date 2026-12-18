@@ -3,6 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsEmail, IsEnum, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, ValidateIf } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination.dto';
 import { digitsOnly, digitsOnlyOrNull, searchText, trim, trimLower } from '../../../common/dto/transforms';
+import { IsBirthDate } from '../../../common/validators/birth-date';
 import { IsStrongPassword } from '../../../common/validators/password';
 import { UserRole, UserStatus } from '../entities/user.entity';
 
@@ -69,9 +70,18 @@ export class CreateUserDto extends UserFieldsDto {
   @IsString({ message: 'Informe um telefone com DDD.' })
   @Matches(/^\d{10,11}$/, { message: 'Informe um telefone com DDD (10 ou 11 dígitos).' })
   phone?: string | null;
+
+  @ApiPropertyOptional({ example: '1990-04-18', nullable: true, description: 'Opcional, só para cliente. YYYY-MM-DD.' })
+  @Transform(({ value }: { value: unknown }) => (value === '' ? null : value))
+  @ValidateIf((o: CreateUserDto) => o.role === UserRole.Client && o.birthDate !== null && o.birthDate !== undefined)
+  @IsBirthDate()
+  birthDate?: string | null;
 }
 
-/** PATCH: só os campos enviados mudam. Campos de outro cargo são recusados no service. */
+/**
+ * PATCH de admin ou dentista: só os campos enviados mudam; CRO/especialidade só para dentista.
+ * Cliente não é editado por aqui (D19): os dados pessoais são dele, em /me/personal-data.
+ */
 export class UpdateUserDto {
   @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
@@ -103,20 +113,6 @@ export class UpdateUserDto {
   @IsNotEmpty({ message: 'Informe a especialidade.' })
   @MaxLength(80, { message: 'A especialidade deve ter no máximo 80 caracteres.' })
   specialty?: string;
-
-  @ApiPropertyOptional({ description: 'Só cliente.' })
-  @IsOptional()
-  @Transform(digitsOnly)
-  @IsString({ message: 'Informe um CPF com 11 dígitos.' })
-  @Matches(/^\d{11}$/, { message: 'Informe um CPF com 11 dígitos.' })
-  cpf?: string;
-
-  @ApiPropertyOptional({ nullable: true, description: 'Só cliente. Vazio ou null apaga.' })
-  @ValidateIf((o: UpdateUserDto) => o.phone !== null && o.phone !== undefined)
-  @Transform(digitsOnlyOrNull)
-  @IsString({ message: 'Informe um telefone com DDD.' })
-  @Matches(/^\d{10,11}$/, { message: 'Informe um telefone com DDD (10 ou 11 dígitos).' })
-  phone?: string | null;
 }
 
 export class UpdateUserStatusDto {

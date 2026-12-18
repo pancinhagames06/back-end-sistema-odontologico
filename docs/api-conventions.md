@@ -40,13 +40,20 @@
 - `code` é estável (o front decide por ele); `message` é em português, pronta para exibir.
 - `fields` usa o caminho do campo com ponto (`admin.email`), uma mensagem por campo. Campo fora do contrato:
   "Campo não permitido."
+- Quando um campo falha em mais de uma regra, a mensagem escolhida segue esta ordem: ausente ou tipo errado
+  ("Informe…") → vazio → curto demais → as demais (vale o decorator escrito mais acima no DTO). Corrigido na Etapa
+  6.2: antes, um campo **não enviado** mostrava a mensagem de tamanho máximo.
 - Códigos já existentes:
 
 | Código | Status | Quando |
 |---|---|---|
 | `VALIDATION_ERROR` | 400 | campos inválidos (`fields`) |
 | `RESET_TOKEN_INVALID` | 400 | link de redefinição de senha inválido, usado ou vencido |
-| `CANNOT_DEACTIVATE_SELF` · `CLIENT_ACCOUNT_SHARED` · `PATIENT_HAS_ACCOUNT` · `PATIENT_CPF_TAKEN` | 409 | administração de usuários; ver `modules/users.md` |
+| `CANNOT_DEACTIVATE_SELF` · `CLIENT_ACCOUNT_SHARED` · `PATIENT_HAS_ACCOUNT` | 409 | administração de usuários; ver `modules/users.md` |
+| `PATIENT_CPF_TAKEN` | 409 | CPF já cadastrado nesta clínica (pacientes e usuários) |
+| `ANAMNESIS_NOT_FOUND` | 404 | a clínica ainda não registrou a anamnese do paciente |
+| `CLIENT_DATA_SELF_ONLY` | 409 | admin tentou editar dados pessoais de cliente (D19) |
+| `INVALID_PASSWORD` | 400 | senha de confirmação errada (ex.: troca de e-mail); 400 para o front não encerrar a sessão |
 | `TOKEN_MISSING` · `TOKEN_INVALID` · `TOKEN_EXPIRED` · `SESSION_INVALID` | 401 | ver `authentication.md` |
 | `INVALID_CREDENTIALS` | 401 | login com e-mail inexistente ou senha errada |
 | `REFRESH_MISSING` · `REFRESH_INVALID` · `REFRESH_EXPIRED` | 401 | renovação da sessão (`/auth/refresh`); ver `authentication.md` |

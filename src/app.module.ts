@@ -10,6 +10,7 @@ import { TenancyModule } from './common/tenancy/tenancy.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { AuditModule } from './modules/audit/audit.module';
+import { AccountModule } from './modules/account/account.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CompaniesModule } from './modules/companies/companies.module';
 import { ContractTemplatesModule } from './modules/contract-templates/contract-templates.module';
@@ -40,6 +41,7 @@ import { HealthModule } from './modules/health/health.module';
     TenancyModule,
     AuditModule,
     AuthModule,
+    AccountModule,
     HealthModule,
     CompaniesModule,
     UsersModule,

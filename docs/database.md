@@ -6,6 +6,8 @@ Schema criado **somente por migrations** (`synchronize: false` em todos os ambie
 ## Convenções
 
 - Ids `char(36)` (UUID v4) gerados pela aplicação (`UuidEntity`); datas `datetime(3)` preenchidas pelo MySQL.
+- Colunas `date` (ex.: `patients.birth_date`) chegam à aplicação como texto `YYYY-MM-DD` (`dateStrings: ['DATE']`),
+  sem conversão de fuso. Sem isso, a data "voltava um dia" em computadores no fuso de São Paulo (Etapa 6.2).
 - Toda tabela de dados de clínica tem `company_id NOT NULL` + FK para `companies`.
 - **Relações usam chaves estrangeiras compostas que incluem `company_id`**: o banco recusa ligar um registro de uma
   clínica a um registro de outra, mesmo se a aplicação errar (ADR-0009).

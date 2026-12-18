@@ -124,7 +124,7 @@ Detalhes e últimos resultados em [`docs/testing.md`](docs/testing.md).
 | [`docs/authentication.md`](docs/authentication.md) | Senhas, JWT, perfis |
 | [`docs/api-conventions.md`](docs/api-conventions.md) | Rotas, erros, paginação |
 | [`docs/database.md`](docs/database.md) | Tabelas e migrations |
-| [`docs/modules/`](docs/modules/users.md) | Regras e rotas de cada módulo (Etapa 6): [usuários](docs/modules/users.md) |
+| [`docs/modules/`](docs/modules/users.md) | Regras e rotas de cada módulo (Etapa 6): [usuários](docs/modules/users.md), [pacientes e anamnese](docs/modules/patients.md), [minha conta](docs/modules/account.md) |
 | [`docs/testing.md`](docs/testing.md) | Como testar e o que está coberto |
 | [`docs/development-workflow.md`](docs/development-workflow.md) | Situação de cada etapa |
 | [`docs/decisions/`](docs/decisions/README.md) | Decisões (ADR) |
