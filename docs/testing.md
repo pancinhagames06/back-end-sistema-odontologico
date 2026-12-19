@@ -37,7 +37,7 @@ apagam e recriam as tabelas).
   conhecidos; `15m` → 900.
 - **RolesGuard** (3): sem `@Roles` libera; perfil errado ou sem contexto → `FORBIDDEN_ROLE`.
 
-### E2E (184) — MySQL real
+### E2E (201) — MySQL real
 - **Cadastro de clínica** (17) + **health/404** (2) + **limite do cadastro** (1): ver ADR-0005.
 - **Isolamento por clínica** (32, `tenancy.e2e-spec.ts`):
   - leitura: A só vê A; B não existe para A (id, count, exists); condições "OU" presas à clínica; filtro com
@@ -108,6 +108,16 @@ apagam e recriam as tabelas).
   contagem de relatórios; 404; edição pelo responsável (`""` apaga, sem mudança não audita); outro dentista 403 e outra
   clínica 404 sem mudar nada; campos de controle recusados na edição; concluir e reabrir com data, idempotente e
   auditado, status inválido 400; assinatura preservada.
+- **Relatórios** (17, `reports.e2e-spec.ts`): acesso por perfil (dentista nas rotas do dentista, admin na de
+  metadados); criação avulsa com autor, clínica, datas, categoria e assinatura do servidor, dentes FDI ordenados e
+  auditoria; em procedimento em andamento (categoria "Acompanhamento"); procedimento concluído, de outro paciente, de
+  outra clínica ou inexistente 400 sem criar; contrato obrigatório; título e conteúdo obrigatórios; dentes fora do FDI ou
+  repetidos; campos de controle forjados; paciente de outra clínica; nome do PDF do contrato do autor; leitura por
+  qualquer dentista da clínica, auditada a cada vez, outra clínica 404; lista sem conteúdo clínico, ordem, filtros e
+  busca; contagem no procedimento; edição parcial com assinatura e datas preservadas e sem auditoria quando nada muda;
+  compartilhar/descompartilhar auditados; outro dentista 403 e outra clínica 404; vínculo atual válido mesmo concluído,
+  troca exige em andamento, remover vira avulso; campos de controle na edição; **admin só com metadados** (nenhum
+  texto do conteúdo ou das observações na resposta); filtros do admin com período no calendário de São Paulo.
 - **Minha conta** (11, `account.e2e-spec.ts`): dados pessoais só do cliente (dentista e admin 403); leitura com
   quantidade de clínicas; o paciente altera nome, telefone e nascimento e **os cadastros das duas clínicas** recebem
   (o dentista da outra clínica já vê); `""`/`null` apagam; sem mudança não audita; **CPF e e-mail recusados**; validação;
@@ -134,5 +144,6 @@ bloqueado): conferir no computador do solicitante.
 | 2026-12-16 | Node 22.23, MySQL 8.0.46 (UTC) — Etapa 6.1 | 57/57 | 137/137 |
 | 2026-12-18 | Node 22.23, MySQL 8.0.46 (UTC), processo no fuso de São Paulo — Etapa 6.2 + D19 + D20 | 62/62 | 169/169 |
 | 2026-12-18 | idem — Etapa 6.3 | 62/62 | 184/184 |
+| 2026-12-19 | idem — Etapa 6.4 | 62/62 | 201/201 |
 
 > A suíte e2e foi confirmada no MySQL 8.4 do `compose.yaml`, no computador do solicitante.

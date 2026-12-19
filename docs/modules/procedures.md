@@ -1,6 +1,6 @@
 # Módulo de procedimentos (dentista)
 
-Status: **Etapa 6.3 — implementado e testado** (aguardando aprovação). Telas do front: Procedimentos, Novo
+Status: **Etapa 6.3 — aprovada** (2026-12-19). Telas do front: Procedimentos, Novo
 procedimento, Detalhes do procedimento (e o cartão Procedimentos em Dados do cliente).
 
 Todas as rotas exigem perfil **dentista**. Admin e cliente recebem 403 `FORBIDDEN_ROLE`.
@@ -30,7 +30,7 @@ Todas as rotas exigem perfil **dentista**. Admin e cliente recebem 403 `FORBIDDE
   `PROCEDURE_NOT_RESPONSIBLE` "Somente o dentista responsável pode alterar este procedimento.". Edição muda só nome e
   descrição (`""` apaga a descrição); paciente, dentista, status e assinatura não entram por aqui.
 - **Concluído não aceita relatórios (R17).** `acceptsReports` = em andamento. A regra é aplicada na criação de
-  relatório (Etapa 6.4). Concluir grava `completedAt`; reabrir apaga. Repetir o status atual não muda nada.
+  relatório (Etapa 6.4, testado em `reports.e2e-spec.ts`). Concluir grava `completedAt`; reabrir apaga. Repetir o status atual não muda nada.
 - **Auditoria:** `procedure.create`, `procedure.update`, `procedure.complete`, `procedure.reopen` (sem conteúdo).
 
 ## Respostas
