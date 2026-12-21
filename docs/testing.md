@@ -37,7 +37,7 @@ apagam e recriam as tabelas).
   conhecidos; `15m` → 900.
 - **RolesGuard** (3): sem `@Roles` libera; perfil errado ou sem contexto → `FORBIDDEN_ROLE`.
 
-### E2E (201) — MySQL real
+### E2E (210) — MySQL real
 - **Cadastro de clínica** (17) + **health/404** (2) + **limite do cadastro** (1): ver ADR-0005.
 - **Isolamento por clínica** (32, `tenancy.e2e-spec.ts`):
   - leitura: A só vê A; B não existe para A (id, count, exists); condições "OU" presas à clínica; filtro com
@@ -118,6 +118,12 @@ apagam e recriam as tabelas).
   compartilhar/descompartilhar auditados; outro dentista 403 e outra clínica 404; vínculo atual válido mesmo concluído,
   troca exige em andamento, remover vira avulso; campos de controle na edição; **admin só com metadados** (nenhum
   texto do conteúdo ou das observações na resposta); filtros do admin com período no calendário de São Paulo.
+- **Contrato padrão** (9, `contract-templates.e2e-spec.ts`): limpeza do nome do arquivo (pastas, extensão); só
+  dentista; sem contrato (null, 404); envio grava fora do banco com chave gerada, metadados, auditoria, a chave não
+  sai na API e o download devolve o mesmo PDF com os cabeçalhos certos (nome com acento); cada dentista só vê o seu;
+  substituir apaga o antigo e **não muda assinaturas já registradas**; remover apaga arquivo e registro; não-PDF,
+  vazio, sem arquivo e campo errado recusados sem deixar arquivo; acima de 10 MB 413, exatamente 10 MB aceito. Usa a
+  pasta `STORAGE_DIR` do `.env.test` (`./storage-test`, apagada a cada execução).
 - **Minha conta** (11, `account.e2e-spec.ts`): dados pessoais só do cliente (dentista e admin 403); leitura com
   quantidade de clínicas; o paciente altera nome, telefone e nascimento e **os cadastros das duas clínicas** recebem
   (o dentista da outra clínica já vê); `""`/`null` apagam; sem mudança não audita; **CPF e e-mail recusados**; validação;
@@ -145,5 +151,6 @@ bloqueado): conferir no computador do solicitante.
 | 2026-12-18 | Node 22.23, MySQL 8.0.46 (UTC), processo no fuso de São Paulo — Etapa 6.2 + D19 + D20 | 62/62 | 169/169 |
 | 2026-12-18 | idem — Etapa 6.3 | 62/62 | 184/184 |
 | 2026-12-19 | idem — Etapa 6.4 | 62/62 | 201/201 |
+| 2026-12-19 | idem — Etapa 6.5 | 62/62 | 210/210 |
 
 > A suíte e2e foi confirmada no MySQL 8.4 do `compose.yaml`, no computador do solicitante.

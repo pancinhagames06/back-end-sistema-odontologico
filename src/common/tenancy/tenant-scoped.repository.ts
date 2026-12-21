@@ -137,4 +137,13 @@ export abstract class TenantScopedIdRepository<T extends TenantOwned & { id: str
   async updateById(id: string, patch: DeepPartial<T>): Promise<number> {
     return this.update({ id } as FindOptionsWhere<T>, patch);
   }
+
+  /**
+   * Exclusão real, só na clínica do contexto. Use apenas onde a regra permite remover (ex.: contrato padrão, R18);
+   * prontuário (pacientes, anamneses, relatórios, procedimentos) nunca é excluído (ADR-0006).
+   */
+  async deleteById(id: string): Promise<number> {
+    const result = await this.repository.delete(this.scoped({ id } as FindOptionsWhere<T>));
+    return result.affected ?? 0;
+  }
 }

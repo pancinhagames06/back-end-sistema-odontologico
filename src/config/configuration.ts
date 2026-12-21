@@ -19,6 +19,7 @@ export interface AppConfig {
     reuseGraceSeconds: number;
     cookieSecure: boolean;
   };
+  storageDir: string;
   frontendUrl: string;
   passwordResetTtlMinutes: number;
   mail: { host: string; port: number; secure: boolean; user?: string; password?: string; from: string };
@@ -51,6 +52,7 @@ export default (): AppConfig => ({
     // Padrão: Secure em produção, desligado em desenvolvimento (http://localhost).
     cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production',
   },
+  storageDir: process.env.STORAGE_DIR ?? './storage',
   frontendUrl: (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/+$/, ''),
   passwordResetTtlMinutes: Number(process.env.PASSWORD_RESET_TTL_MINUTES ?? 30),
   mail: {

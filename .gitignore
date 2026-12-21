@@ -10,7 +10,8 @@ coverage/
 !.env.example
 
 # Arquivos enviados pelos usuários (contratos, fotos)
-storage/
+/storage/
+/storage-test/
 
 # Logs
 logs/

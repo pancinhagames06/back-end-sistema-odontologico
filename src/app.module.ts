@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import configuration, { AppConfig } from './config/configuration';
 import { validateEnv } from './config/validation';
+import { StorageModule } from './common/storage/storage.module';
 import { SecurityModule } from './common/security/security.module';
 import { DatabaseModule } from './database/database.module';
 import { TenancyModule } from './common/tenancy/tenancy.module';
@@ -37,6 +38,7 @@ import { HealthModule } from './modules/health/health.module';
       },
     }),
     SecurityModule,
+    StorageModule,
     DatabaseModule,
     TenancyModule,
     AuditModule,

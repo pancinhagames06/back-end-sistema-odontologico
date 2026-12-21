@@ -89,6 +89,10 @@ class EnvironmentVariables {
   @IsOptional() @IsIn(['true', 'false'])
   COOKIE_SECURE?: string;
 
+  // ---- Arquivos (contrato padrão), ADR-0004 ----
+  @IsString() @IsNotEmpty()
+  STORAGE_DIR = './storage';
+
   // ---- Recuperação de senha por e-mail ----
   @IsUrl({ require_tld: false, protocols: ['http', 'https'], require_protocol: true }, { message: 'FRONTEND_URL deve ser uma URL (ex.: http://localhost:5173).' })
   FRONTEND_URL = 'http://localhost:5173';

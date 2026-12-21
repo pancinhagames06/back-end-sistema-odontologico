@@ -52,6 +52,9 @@
 | `CANNOT_DEACTIVATE_SELF` · `CLIENT_ACCOUNT_SHARED` · `PATIENT_HAS_ACCOUNT` | 409 | administração de usuários; ver `modules/users.md` |
 | `PATIENT_CPF_TAKEN` | 409 | CPF já cadastrado nesta clínica (pacientes e usuários) |
 | `ANAMNESIS_NOT_FOUND` | 404 | a clínica ainda não registrou a anamnese do paciente |
+| `CONTRACT_FILE_REQUIRED` · `CONTRACT_FILE_INVALID` | 400 | upload do contrato padrão sem arquivo ou que não é PDF |
+| `CONTRACT_FILE_TOO_LARGE` | 413 | contrato acima de 10 MB |
+| `CONTRACT_TEMPLATE_NOT_FOUND` | 404 | o dentista ainda não enviou contrato |
 | `REPORT_NOT_AUTHOR` | 403 | só o autor edita e compartilha o relatório (R7) |
 | `PROCEDURE_NOT_RESPONSIBLE` | 403 | só o dentista responsável altera o procedimento (R16) |
 | `CLIENT_DATA_SELF_ONLY` | 409 | admin tentou editar dados pessoais de cliente (D19) |

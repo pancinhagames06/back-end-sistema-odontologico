@@ -1,6 +1,6 @@
 # Módulo de relatórios
 
-Status: **Etapa 6.4 — implementado e testado** (aguardando aprovação). Telas do front: Relatórios do cliente, Novo
+Status: **Etapa 6.4 — aprovada** (2026-12-19). Telas do front: Relatórios do cliente, Novo
 relatório, Leitura do relatório, Editar relatório (dentista) e Admin › Relatórios. O portal do cliente (R12) fica na
 etapa do portal.
 
