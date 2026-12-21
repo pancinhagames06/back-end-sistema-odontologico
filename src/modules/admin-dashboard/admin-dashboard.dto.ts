@@ -14,8 +14,9 @@ class ActiveInactive {
 class Accounts {
   @ApiProperty({ type: ActiveInactive }) admins: ActiveInactive;
   @ApiProperty({ type: ActiveInactive }) dentists: ActiveInactive;
+  @ApiProperty({ type: ActiveInactive }) receptionists: ActiveInactive;
   @ApiProperty({ type: ActiveInactive }) clients: ActiveInactive;
-  @ApiProperty({ description: 'Contas ativas no total (admins + dentistas + clientes).' }) active: number;
+  @ApiProperty({ description: 'Contas ativas no total (admins + dentistas + recepcionistas + clientes).' }) active: number;
 }
 
 class Patients {

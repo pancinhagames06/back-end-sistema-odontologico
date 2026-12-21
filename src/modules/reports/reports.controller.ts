@@ -69,8 +69,8 @@ export class ReportsController {
 
 @ApiTags('Relatórios (admin)')
 @ApiBearerAuth()
-@ApiForbiddenResponse({ description: 'FORBIDDEN_ROLE: só administrador.' })
-@Roles(UserRole.Admin)
+@ApiForbiddenResponse({ description: 'FORBIDDEN_ROLE: só administrador ou recepcionista.' })
+@Roles(UserRole.Admin, UserRole.Receptionist)
 @Controller('admin/reports')
 export class AdminReportsController {
   constructor(private readonly reports: ReportsService) {}

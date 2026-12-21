@@ -23,12 +23,14 @@ export class AdminDashboardService {
 
     const [company, staff, clients, patients, procedures, reports] = await Promise.all([
       this.dataSource.getRepository(Company).findOneByOrFail({ id: companyId }),
-      // admin/dentista: vínculo com a clínica
+      // admin/dentista/recepcionista: vínculo com a clínica
       q(`SELECT
            SUM(u.role = 'admin' AND u.status = 'active') AS admins_active,
            SUM(u.role = 'admin' AND u.status = 'inactive') AS admins_inactive,
            SUM(u.role = 'dentist' AND u.status = 'active') AS dentists_active,
-           SUM(u.role = 'dentist' AND u.status = 'inactive') AS dentists_inactive
+           SUM(u.role = 'dentist' AND u.status = 'inactive') AS dentists_inactive,
+           SUM(u.role = 'receptionist' AND u.status = 'active') AS receptionists_active,
+           SUM(u.role = 'receptionist' AND u.status = 'inactive') AS receptionists_inactive
          FROM users u JOIN user_companies uc ON uc.user_id = u.id
          WHERE uc.company_id = ?`),
       // cliente: cadastro de paciente na clínica (conta compartilhada conta uma vez)
@@ -58,11 +60,15 @@ export class AdminDashboardService {
     const accounts = {
       admins: { active: n(staff.admins_active), inactive: n(staff.admins_inactive) },
       dentists: { active: n(staff.dentists_active), inactive: n(staff.dentists_inactive) },
+      receptionists: { active: n(staff.receptionists_active), inactive: n(staff.receptionists_inactive) },
       clients: { active: n(clients.active), inactive: n(clients.inactive) },
     };
     return {
       clinic: { id: company.id, tradeName: company.tradeName, cnpjFormatted: formatCnpj(company.cnpj) },
-      accounts: { ...accounts, active: accounts.admins.active + accounts.dentists.active + accounts.clients.active },
+      accounts: {
+        ...accounts,
+        active: accounts.admins.active + accounts.dentists.active + accounts.receptionists.active + accounts.clients.active,
+      },
       patients: {
         total: n(patients.total),
         withAccess: n(patients.with_access),

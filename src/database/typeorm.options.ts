@@ -18,6 +18,7 @@ import { PasswordResetToken } from '../modules/auth/entities/password-reset-toke
 import { CreateCompaniesAndUsers1765890000000 } from './migrations/1765890000000-CreateCompaniesAndUsers';
 import { CreateClinicalTables1765900000000 } from './migrations/1765900000000-CreateClinicalTables';
 import { CreateAuthSessions1765910000000 } from './migrations/1765910000000-CreateAuthSessions';
+import { AddReceptionistRole1765920000000 } from './migrations/1765920000000-AddReceptionistRole';
 
 export const ENTITIES = [
   Company,
@@ -40,6 +41,7 @@ export const MIGRATIONS = [
   CreateCompaniesAndUsers1765890000000,
   CreateClinicalTables1765900000000,
   CreateAuthSessions1765910000000,
+  AddReceptionistRole1765920000000,
 ];
 
 /** Opções comuns à aplicação e à CLI de migrations. synchronize fica SEMPRE desligado. */

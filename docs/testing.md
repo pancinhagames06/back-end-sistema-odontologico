@@ -37,7 +37,7 @@ apagam e recriam as tabelas).
   conhecidos; `15m` → 900.
 - **RolesGuard** (3): sem `@Roles` libera; perfil errado ou sem contexto → `FORBIDDEN_ROLE`.
 
-### E2E (223) — MySQL real
+### E2E (233) — MySQL real
 - **Cadastro de clínica** (17) + **health/404** (2) + **limite do cadastro** (1): ver ADR-0005.
 - **Isolamento por clínica** (32, `tenancy.e2e-spec.ts`):
   - leitura: A só vê A; B não existe para A (id, count, exists); condições "OU" presas à clínica; filtro com
@@ -133,6 +133,13 @@ apagam e recriam as tabelas).
 - **Painel do admin** (5, `admin-dashboard.e2e-spec.ts`): só admin; contas por cargo e status, pacientes com/sem
   acesso e sem anamnese; procedimentos e relatórios (compartilhados, últimos 30 dias) **só da própria clínica**;
   cliente desativado conta como inativo; nenhum nome, CPF, e-mail ou id de paciente na resposta.
+- **Recepcionista** (10, `receptionist.e2e-spec.ts`, D21): o admin cria a recepcionista (cargo e clínica no login);
+  CRO não vale para ela; desativada não entra e o token antigo cai; busca pacientes só com os dados mínimos; cadastra
+  paciente com acesso e o cargo fica sempre cliente (mesmo enviando outro), com auditoria no nome dela; validação e
+  CPF/e-mail repetidos; CPF com conta em outra clínica liga a conta sem trocar a senha; cria acesso; vê metadados de
+  relatórios sem o conteúdo; 403 em usuários, painel, pacientes do dentista, anamnese, procedimentos, relatórios do
+  dentista, contrato, portal e dados pessoais; dentista e cliente sem acesso às rotas da recepção; o painel conta
+  recepcionistas.
 - **Minha conta** (11, `account.e2e-spec.ts`): dados pessoais só do cliente (dentista e admin 403); leitura com
   quantidade de clínicas; o paciente altera nome, telefone e nascimento e **os cadastros das duas clínicas** recebem
   (o dentista da outra clínica já vê); `""`/`null` apagam; sem mudança não audita; **CPF e e-mail recusados**; validação;
@@ -163,5 +170,6 @@ bloqueado): conferir no computador do solicitante.
 | 2026-12-19 | idem — Etapa 6.5 | 62/62 | 210/210 |
 | 2026-12-21 | idem — Etapa 6.6 | 62/62 | 218/218 |
 | 2026-12-21 | idem — Etapa 6.7 | 62/62 | 223/223 |
+| 2026-12-21 | idem — Etapa 6.7 + recepcionista (D21) | 62/62 | 233/233 |
 
 > A suíte e2e foi confirmada no MySQL 8.4 do `compose.yaml`, no computador do solicitante.

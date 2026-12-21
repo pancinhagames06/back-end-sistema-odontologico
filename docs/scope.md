@@ -42,7 +42,8 @@ autenticação JWT, MySQL e isolamento por clínica.
 
 | Perfil | Vínculo com empresa (hoje no front) | O que faz |
 |---|---|---|
-| **Administrador** (`admin`) | Exatamente 1 clínica | Recepção: **cadastra pacientes** antes da consulta e vê só nome, CPF mascarado e se têm acesso (D20); gerencia usuários da clínica (criar, editar, desativar, reativar); vê painel com contagens; vê **metadados** dos relatórios da clínica, **nunca o conteúdo clínico** nem anamneses. |
+| **Administrador** (`admin`) | Exatamente 1 clínica | Administrador da clínica: **cadastra pacientes** antes da consulta e vê só nome, CPF mascarado e se têm acesso (D20); gerencia usuários da clínica (criar, editar, desativar, reativar — inclusive recepcionistas, D21); vê painel com contagens; vê **metadados** dos relatórios da clínica, **nunca o conteúdo clínico** nem anamneses. |
+| **Recepcionista** (`receptionist`) | Exatamente 1 clínica | **D21.** Busca e cadastra pacientes (com a conta de acesso) e cria o acesso de quem não tem, com os mesmos dados mínimos do admin (D20); vê os **metadados** dos relatórios da clínica. Não gerencia usuários, não vê o painel, nem anamnese, conteúdo de relatório ou procedimentos. |
 | **Dentista** (`dentist`) | Exatamente 1 clínica; tem CRO e especialidade | Busca os pacientes da clínica (cadastrados pela recepção, D20), registra anamnese da sua clínica, cria/edita relatórios, cria/gerencia procedimentos, envia o contrato padrão (PDF). |
 | **Cliente** (`client`) | **Nenhuma clínica direta**: vinculado a um paciente | Lê os relatórios **compartilhados** com ele, de **todas** as clínicas que o atendem. |
 
@@ -60,7 +61,7 @@ Regras de conta já existentes no front:
 
 ```text
 Company (clínica)
- ├── 1:N User (admin, dentist)            → company_id
+ ├── 1:N User (admin, dentist, receptionist) → company_id
  │         └── 1:1 DentistProfile (cro, specialty)
  ├── N:M Patient  ── via PatientCompany   → company_id   (paciente pode ser atendido por várias clínicas)
  │         └── 1:N Anamnesis (uma por clínica)          → company_id
@@ -207,6 +208,7 @@ Cada item traz a minha recomendação. Nada será assumido sem a sua resposta.
 | **D18** [APROVADA, 2026-12-18] | **Conta de cliente criada pelo admin** (detalha D3/D4) | O front cria um paciente novo a cada cliente. | Ligar pelo CPF do cadastro da clínica; criar o cadastro se não existir; reaproveitar a conta de outra clínica só se e-mail **e** CPF baterem; conta compartilhada não tem nome, e-mail e status alterados por admin. Ver `modules/users.md`. |
 | **D19** [DEFINIDA PELO SOLICITANTE, 2026-12-18] | **Quem altera os dados pessoais do paciente** | Só o próprio paciente, pela conta dele. | Dentista e admin não editam. O paciente altera nome, telefone, nascimento e e-mail (este com senha); o **CPF é fixo**. A alteração vale para a conta e para os cadastros de todas as clínicas que o atendem. Paciente sem conta: o admin cria a conta (D18) e o paciente corrige. Ver `modules/account.md`. |
 | **D20** [DEFINIDA PELO SOLICITANTE, 2026-12-18] | **Quem cadastra o paciente** | A recepção (admin) cadastra antes da consulta; o dentista só busca o paciente e registra a anamnese, depois segue o fluxo dos relatórios. | O dentista deixa de cadastrar (rota e tela removidas). O cadastro da recepção cria o paciente e a conta de acesso (dados pessoais + senha inicial). A recepção vê só nome, CPF mascarado e se o paciente tem acesso; pode criar o acesso de quem ainda não tem. A anamnese não é mais preenchida no cadastro. |
+| **D21** [DEFINIDA PELO SOLICITANTE, 2026-12-21] | **Cargo de recepcionista** | Separar a recepção do administrador da clínica. Sem administrador geral do site por enquanto; clínica nova continua entrando na hora. | Cargo `receptionist` ligado a 1 clínica, criado/desativado só pelo admin. Recepção e admin: `GET/POST /admin/patients`, `POST /admin/patients/:id/access`, `GET /admin/reports` (metadados). Só admin: `/users`, `/admin/dashboard`. O admin continua podendo criar outros admins. Ver `modules/users.md`. |
 
 ---
 

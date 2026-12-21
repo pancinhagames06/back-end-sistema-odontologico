@@ -1,9 +1,11 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsEmail, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { ApiHideProperty, ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
+import { Expose, Transform } from 'class-transformer';
+import { Equals, IsEmail, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PageMetaDto, PaginationQueryDto } from '../../../common/dto/pagination.dto';
 import { searchText, trimLower } from '../../../common/dto/transforms';
 import { IsStrongPassword } from '../../../common/validators/password';
+import { UserRole } from '../entities/user.entity';
+import { CreateUserDto } from './user-input.dto';
 
 export const ACCESS_FILTERS = ['with', 'without'] as const;
 
@@ -56,3 +58,18 @@ export class CreatePatientAccessResponseDto {
   @ApiProperty({ description: 'A conta já existia (paciente de outra clínica) e foi só ligada (D18).' })
   linkedExistingAccount: boolean;
 }
+
+/**
+ * Cadastro de paciente pela recepção ou pelo admin (D20/D21): os mesmos campos e regras do cliente em POST /users,
+ * sem o cargo. O cargo é fixado em cliente no servidor (qualquer valor enviado é substituído), então esta rota
+ * nunca cria dentista, recepcionista ou admin.
+ */
+export class CreateAdminPatientDto extends OmitType(CreateUserDto, ['role', 'cro', 'specialty'] as const) {
+  @ApiHideProperty()
+  @Expose()
+  @Transform(() => UserRole.Client)
+  @Equals(UserRole.Client)
+  role: UserRole.Client;
+}
+
+export class CreateAdminPatientResponseDto extends CreatePatientAccessResponseDto {}

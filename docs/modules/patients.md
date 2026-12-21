@@ -15,8 +15,8 @@ Todas as rotas exigem perfil **dentista** (`@Roles(UserRole.Dentist)`). Admin e 
 | `GET /api/v1/patients/:id/anamnesis` | Anamnese da clínica (leitura auditada) |
 | `PUT /api/v1/patients/:id/anamnesis` | Registra ou atualiza (substitui) a anamnese da clínica |
 
-**O dentista não cadastra pacientes (D20)**: a recepção/admin cadastra antes da consulta (`POST /users` com cargo
-cliente; ver `modules/users.md`), e o dentista busca o paciente e registra a anamnese. Não há exclusão: prontuário
+**O dentista não cadastra pacientes (D20)**: a recepção/admin cadastra antes da consulta (`POST /admin/patients`,
+D21; ver `modules/users.md`), e o dentista busca o paciente e registra a anamnese. Não há exclusão: prontuário
 não se exclui (D11). **O dentista não edita os dados pessoais (D19)**: só o próprio
 paciente altera, pela conta dele (`modules/account.md`); as alterações aparecem aqui para todos os dentistas da clínica.
 

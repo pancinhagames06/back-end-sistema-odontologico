@@ -76,6 +76,7 @@ describe('Painel do admin (Etapa 6.7)', () => {
       accounts: {
         admins: { active: 1, inactive: 0 },
         dentists: { active: 2, inactive: 1 },
+        receptionists: { active: 0, inactive: 0 },
         clients: { active: 1, inactive: 0 },
         active: 4,
       },

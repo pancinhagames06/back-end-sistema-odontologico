@@ -1,10 +1,12 @@
 # Módulo de usuários (administração da clínica)
 
-Inclui as rotas da **recepção** para pacientes (D20): `GET /admin/patients` e `POST /admin/patients/:id/access`.
+Inclui as rotas da **recepção** para pacientes (D20/D21): `GET /admin/patients`, `POST /admin/patients` e
+`POST /admin/patients/:id/access`, liberadas para **admin e recepcionista**.
 
 Status: **Etapa 6.1 — aprovada** (2026-12-18). Tela do front: Admin › Usuários.
 
-Todas as rotas exigem perfil **admin** (`@Roles(UserRole.Admin)`). Dentista e cliente recebem 403 `FORBIDDEN_ROLE`.
+As rotas `/users` exigem perfil **admin**; as de `/admin/patients` aceitam **admin ou recepcionista** (D21). Os demais
+perfis recebem 403 `FORBIDDEN_ROLE`.
 
 ## Rotas
 
@@ -12,16 +14,17 @@ Todas as rotas exigem perfil **admin** (`@Roles(UserRole.Admin)`). Dentista e cl
 |---|---|
 | `GET /api/v1/users?q=&role=&status=&page=&pageSize=` | Lista paginada, em ordem de nome |
 | `GET /api/v1/users/:id` | Detalhe (dados de dentista ou de cliente) |
-| `POST /api/v1/users` | Cria dentista, cliente ou admin na clínica do admin |
-| `PATCH /api/v1/users/:id` | Edita admin ou dentista (só os campos enviados); cliente → 409 (D19) |
+| `POST /api/v1/users` | Cria dentista, recepcionista, cliente ou admin na clínica do admin |
+| `PATCH /api/v1/users/:id` | Edita admin, recepcionista ou dentista (só os campos enviados); cliente → 409 (D19) |
 | `PATCH /api/v1/users/:id/status` | `{ "status": "active" \| "inactive" }` |
 | `GET /api/v1/admin/patients?q=&access=with\|without&page=&pageSize=` | Pacientes da clínica com o mínimo: nome, CPF mascarado, se tem acesso (D20) |
+| `POST /api/v1/admin/patients` | Cadastra paciente com acesso (mesmos campos do cliente, sem o cargo — fixado em cliente no servidor); resposta só com os dados mínimos |
 | `POST /api/v1/admin/patients/:id/access` | Cria o acesso (login) de um paciente já cadastrado: `{ password, email? }` |
 
 ## Escopo (quem o admin vê)
 
 `users` não tem `company_id` (o e-mail é o login, único no sistema). O admin vê:
-- admins e dentistas **vinculados à sua clínica** (`user_companies`);
+- admins, recepcionistas e dentistas **vinculados à sua clínica** (`user_companies`);
 - clientes com **cadastro de paciente na sua clínica** (`patient_accounts`), como em R20.
 
 Qualquer outro usuário responde **404**, como registro de outra clínica. A clínica vem sempre do contexto
@@ -79,3 +82,16 @@ Nenhuma resposta tem senha ou hash (testado).
 - Mostrar o aviso quando `accountShared` for `true` (status bloqueado).
 - Mensagem da criação quando `linkedExistingAccount` for `true`: "O paciente já tinha conta; ela foi ligada a esta
   clínica e ele continua usando a senha dele."
+
+## Recepcionista (D21)
+
+- Cargo `receptionist`, ligado a **uma** clínica pelo `user_companies`, como admin e dentista. Migration
+  `1765920000000-AddReceptionistRole` (só acrescenta o valor ao enum de `users.role`; desfazer recusa se houver
+  recepcionistas).
+- Criada, editada (nome e e-mail; CRO/especialidade → 400) e desativada **só pelo admin** em `/users`.
+- Usa `GET/POST /admin/patients`, `POST /admin/patients/:id/access` e `GET /admin/reports`. A auditoria registra a
+  recepcionista como autora (`user.create`, `user.link_account`).
+- `POST /admin/patients` fixa o cargo em cliente no servidor: mesmo enviando `role`, nunca cria equipe. CPF com conta
+  em outra clínica → a conta é só ligada (D18), sem trocar a senha.
+- Sem acesso (403): `/users`, `/admin/dashboard`, `/patients` (e anamnese), `/procedures`, `/reports`,
+  `/me/contract-template`, `/me/personal-data`, `/portal`.

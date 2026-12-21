@@ -5,6 +5,8 @@ import { UserCompany } from './user-company.entity';
 export enum UserRole {
   Admin = 'admin',
   Dentist = 'dentist',
+  /** Recepção (D21): busca e cadastra pacientes, cria o acesso deles e vê metadados de relatórios. */
+  Receptionist = 'receptionist',
   Client = 'client',
 }
 

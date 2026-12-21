@@ -9,6 +9,8 @@ import { PatientAccountsRepository, PatientsRepository } from '../patients/patie
 import type {
   AdminPatientDto,
   AdminPatientListResponseDto,
+  CreateAdminPatientDto,
+  CreateAdminPatientResponseDto,
   CreatePatientAccessDto,
   CreatePatientAccessResponseDto,
   ListAdminPatientsQueryDto,
@@ -66,6 +68,16 @@ export class AdminPatientsService {
 
     const withAccess = await this.withAccess(rows.map((p) => p.id));
     return { data: rows.map((p) => toAdminPatient(p, withAccess.has(p.id))), meta: PageMetaDto.of(query, total) };
+  }
+
+  /**
+   * Cadastra o paciente e a conta de acesso dele (D20/D21), pelo mesmo caminho do cliente em POST /users:
+   * CPF já com conta em outra clínica → a conta é só ligada (D18). A resposta tem só os dados mínimos.
+   */
+  async create(dto: CreateAdminPatientDto, ip: string | null): Promise<CreateAdminPatientResponseDto> {
+    const result = await this.users.create({ ...dto, role: UserRole.Client }, ip);
+    const patient = await this.patients.findById(result.user.client!.patientId);
+    return { patient: toAdminPatient(patient!, true), linkedExistingAccount: result.linkedExistingAccount };
   }
 
   /**

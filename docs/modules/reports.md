@@ -12,7 +12,7 @@ etapa do portal.
 | `POST /api/v1/reports` | dentista | Cria |
 | `GET /api/v1/reports/:id` | dentista | Lê (conteúdo + observações); cada leitura é auditada |
 | `PATCH /api/v1/reports/:id` | dentista autor | Edita e/ou muda o compartilhamento |
-| `GET /api/v1/admin/reports?patientId=&dentistId=&from=&to=&shared=yes\|no&page=&pageSize=` | admin | **Só metadados** (R13) |
+| `GET /api/v1/admin/reports?patientId=&dentistId=&from=&to=&shared=yes\|no&page=&pageSize=` | admin, recepcionista (D21) | **Só metadados** (R13) |
 
 ## Regras
 
