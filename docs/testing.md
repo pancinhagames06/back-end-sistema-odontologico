@@ -37,7 +37,7 @@ apagam e recriam as tabelas).
   conhecidos; `15m` → 900.
 - **RolesGuard** (3): sem `@Roles` libera; perfil errado ou sem contexto → `FORBIDDEN_ROLE`.
 
-### E2E (210) — MySQL real
+### E2E (218) — MySQL real
 - **Cadastro de clínica** (17) + **health/404** (2) + **limite do cadastro** (1): ver ADR-0005.
 - **Isolamento por clínica** (32, `tenancy.e2e-spec.ts`):
   - leitura: A só vê A; B não existe para A (id, count, exists); condições "OU" presas à clínica; filtro com
@@ -124,6 +124,12 @@ apagam e recriam as tabelas).
   substituir apaga o antigo e **não muda assinaturas já registradas**; remover apaga arquivo e registro; não-PDF,
   vazio, sem arquivo e campo errado recusados sem deixar arquivo; acima de 10 MB 413, exatamente 10 MB aceito. Usa a
   pasta `STORAGE_DIR` do `.env.test` (`./storage-test`, apagada a cada execução).
+- **Portal do cliente** (8, `client-portal.e2e-spec.ts`): só cliente; lista os compartilhados dos cadastros da conta
+  **nas duas clínicas**, mais recentes primeiro, com clínica, dentista e especialidade, sem conteúdo e sem relatório
+  privado ou de outro paciente; detalhe com conteúdo e auditoria na clínica do relatório; **não compartilhado, de outro
+  paciente e inexistente devolvem a mesma resposta** (sem auditar); compartilhar/descompartilhar vale na hora; o
+  alcance é recalculado a cada requisição (vínculo removido corta o acesso; conta sem cadastros → vazio); filtros de
+  dentista e período; `patientId`/`companyId` na query recusados; dentistas do filtro.
 - **Minha conta** (11, `account.e2e-spec.ts`): dados pessoais só do cliente (dentista e admin 403); leitura com
   quantidade de clínicas; o paciente altera nome, telefone e nascimento e **os cadastros das duas clínicas** recebem
   (o dentista da outra clínica já vê); `""`/`null` apagam; sem mudança não audita; **CPF e e-mail recusados**; validação;
@@ -152,5 +158,6 @@ bloqueado): conferir no computador do solicitante.
 | 2026-12-18 | idem — Etapa 6.3 | 62/62 | 184/184 |
 | 2026-12-19 | idem — Etapa 6.4 | 62/62 | 201/201 |
 | 2026-12-19 | idem — Etapa 6.5 | 62/62 | 210/210 |
+| 2026-12-21 | idem — Etapa 6.6 | 62/62 | 218/218 |
 
 > A suíte e2e foi confirmada no MySQL 8.4 do `compose.yaml`, no computador do solicitante.

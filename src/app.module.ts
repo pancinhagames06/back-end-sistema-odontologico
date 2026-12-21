@@ -12,6 +12,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { AuditModule } from './modules/audit/audit.module';
 import { AccountModule } from './modules/account/account.module';
+import { ClientPortalModule } from './modules/client-portal/client-portal.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CompaniesModule } from './modules/companies/companies.module';
 import { ContractTemplatesModule } from './modules/contract-templates/contract-templates.module';
@@ -51,6 +52,7 @@ import { HealthModule } from './modules/health/health.module';
     ProceduresModule,
     ReportsModule,
     ContractTemplatesModule,
+    ClientPortalModule,
   ],
   // Ordem dos guards globais: limite de requisições -> autenticação (JWT + contexto) -> perfil.
   providers: [

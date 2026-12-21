@@ -1,6 +1,6 @@
 # Módulo de contrato padrão (dentista)
 
-Status: **Etapa 6.5 — implementado e testado** (aguardando aprovação). Tela do front: Configurações › Contrato padrão.
+Status: **Etapa 6.5 — aprovada** (2026-12-21). Tela do front: Configurações › Contrato padrão.
 
 Cada dentista tem **o seu** PDF (ADR-0004). Todas as rotas são do **próprio** dentista (o alcance vem do token): o
 colega da mesma clínica não vê nem baixa. Admin e cliente → 403.
