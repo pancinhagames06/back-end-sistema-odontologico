@@ -1,6 +1,6 @@
 # Portal do cliente
 
-Status: **Etapa 6.6 — implementado e testado** (aguardando aprovação). Telas do front: Início do cliente, Meus
+Status: **Etapa 6.6 — aprovada** (2026-12-21). Telas do front: Início do cliente, Meus
 relatórios, Leitura do relatório (cliente).
 
 Todas as rotas exigem perfil **cliente**. Dentista e admin → 403.
