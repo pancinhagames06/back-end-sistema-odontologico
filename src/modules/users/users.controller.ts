@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, Req, Res, StreamableFile } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -8,9 +8,12 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
+import { sendPhoto } from '../account/photo-upload.interceptor';
+import { ProfilePhotoService } from '../account/profile-photo.service';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CreateUserDto, ListUsersQueryDto, UpdateUserDto, UpdateUserStatusDto } from './dto/user-input.dto';
 import { CreateUserResponseDto, UserDetailDto, UserListResponseDto } from './dto/user-response.dto';
@@ -25,7 +28,10 @@ const uuid = new ParseUUIDPipe({ version: '4', errorHttpStatusCode: HttpStatus.N
 @Roles(UserRole.Admin)
 @Controller('users')
 export class UsersController {
-  constructor(private readonly users: UsersService) {}
+  constructor(
+    private readonly users: UsersService,
+    private readonly photos: ProfilePhotoService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -43,6 +49,15 @@ export class UsersController {
   @ApiNotFoundResponse({ description: 'Inexistente ou de outra clínica.' })
   get(@Param('id', uuid) id: string): Promise<UserDetailDto> {
     return this.users.get(id);
+  }
+
+  @Get(':id/photo')
+  @ApiOperation({ summary: 'Foto do usuário', description: 'Só de usuários da clínica do admin (mesmo escopo do detalhe).' })
+  @ApiProduces('image/jpeg', 'image/png', 'image/webp')
+  @ApiNotFoundResponse({ description: 'Inexistente, de outra clínica ou sem foto (PHOTO_NOT_FOUND).' })
+  async photo(@Param('id', uuid) id: string, @Res({ passthrough: true }) res: Response): Promise<StreamableFile> {
+    await this.users.get(id); // 404 fora do escopo
+    return sendPhoto(res, await this.photos.read(id));
   }
 
   @Post()

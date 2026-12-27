@@ -15,6 +15,13 @@ export class AuthUserDto {
   @ApiProperty({ enum: UserRole }) role: UserRole;
   @ApiPropertyOptional({ type: AuthCompanyDto, nullable: true, description: 'Clínica ativa. null para o cliente.' })
   company: AuthCompanyDto | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'Quando a foto mudou (null = sem foto). Use em GET /me/photo?v=<valor> para não pegar a antiga do cache.',
+  })
+  photoUpdatedAt: string | null;
 }
 
 export class LoginResponseDto {

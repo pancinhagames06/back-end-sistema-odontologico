@@ -10,6 +10,9 @@ import type { AppConfig } from '../../config/configuration';
  * Armazenamento de arquivos (ADR-0004). Hoje: disco local em STORAGE_DIR. As chaves são geradas aqui (UUID), nunca
  * vêm do usuário, então não há como escapar da pasta. Trocar por S3 seria outra implementação desta mesma classe.
  */
+export type StorageFolder = 'contracts' | 'photos';
+export type StorageExtension = 'pdf' | 'jpg' | 'png' | 'webp';
+
 @Injectable()
 export class FileStorage implements OnModuleInit {
   private readonly logger = new Logger(FileStorage.name);
@@ -24,8 +27,8 @@ export class FileStorage implements OnModuleInit {
     await mkdir(this.root, { recursive: true });
   }
 
-  /** Grava e devolve a chave gerada (ex.: "contracts/3f1c….pdf"). */
-  async save(folder: 'contracts', extension: 'pdf', data: Buffer): Promise<string> {
+  /** Grava e devolve a chave gerada (ex.: "contracts/3f1c….pdf", "photos/9a2b….webp"). */
+  async save(folder: StorageFolder, extension: StorageExtension, data: Buffer): Promise<string> {
     const key = `${folder}/${randomUUID()}.${extension}`;
     const path = this.pathOf(key);
     await mkdir(join(this.root, folder), { recursive: true });

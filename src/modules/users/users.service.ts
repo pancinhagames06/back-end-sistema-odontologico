@@ -264,6 +264,7 @@ function toSummary(user: User): UserSummaryDto {
     email: user.email,
     role: user.role,
     status: user.status,
+    photoUpdatedAt: user.photoUpdatedAt?.toISOString() ?? null,
     createdAt: user.createdAt.toISOString(),
   };
 }

@@ -151,6 +151,18 @@ export class SessionsService {
     return result.affected ?? 0;
   }
 
+  /** Troca de senha: derruba as outras sessões do usuário e mantém a atual (quem trocou continua logado). */
+  async revokeOthers(userId: string, keepSessionId: string | undefined, reason: string): Promise<number> {
+    const qb = this.dataSource
+      .createQueryBuilder()
+      .update(AuthSession)
+      .set({ revokedAt: new Date(), revokedReason: reason })
+      .where('user_id = :userId AND revoked_at IS NULL', { userId });
+    if (keepSessionId) qb.andWhere('id <> :keep', { keep: keepSessionId });
+    const result = await qb.execute();
+    return result.affected ?? 0;
+  }
+
   private async revokeSession(manager: EntityManager, session: AuthSession, reason: string): Promise<void> {
     session.revokedAt = new Date();
     session.revokedReason = reason;

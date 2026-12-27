@@ -19,6 +19,7 @@ import { CreateCompaniesAndUsers1765890000000 } from './migrations/1765890000000
 import { CreateClinicalTables1765900000000 } from './migrations/1765900000000-CreateClinicalTables';
 import { CreateAuthSessions1765910000000 } from './migrations/1765910000000-CreateAuthSessions';
 import { AddReceptionistRole1765920000000 } from './migrations/1765920000000-AddReceptionistRole';
+import { AddUserPhoto1765930000000 } from './migrations/1765930000000-AddUserPhoto';
 
 export const ENTITIES = [
   Company,
@@ -42,6 +43,7 @@ export const MIGRATIONS = [
   CreateClinicalTables1765900000000,
   CreateAuthSessions1765910000000,
   AddReceptionistRole1765920000000,
+  AddUserPhoto1765930000000,
 ];
 
 /** Opções comuns à aplicação e à CLI de migrations. synchronize fica SEMPRE desligado. */

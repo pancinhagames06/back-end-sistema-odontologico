@@ -98,7 +98,7 @@ export class AuthService {
   async describe(context: RequestContext): Promise<AuthUserDto> {
     const user = await this.dataSource
       .getRepository(User)
-      .findOneOrFail({ where: { id: context.userId }, select: { id: true, name: true, email: true, role: true } });
+      .findOneOrFail({ where: { id: context.userId }, select: { id: true, name: true, email: true, role: true, photoUpdatedAt: true } });
     const company = context.companyId
       ? await this.dataSource.getRepository(Company).findOneOrFail({ where: { id: context.companyId } })
       : null;
@@ -110,6 +110,7 @@ export class AuthService {
       company: company
         ? { id: company.id, tradeName: company.tradeName, cnpj: company.cnpj, cnpjFormatted: formatCnpj(company.cnpj) }
         : null,
+      photoUpdatedAt: user.photoUpdatedAt?.toISOString() ?? null,
     };
   }
 

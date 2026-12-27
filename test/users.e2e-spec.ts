@@ -68,7 +68,7 @@ describe('Usuários (administração da clínica)', () => {
       const res = await list().expect(200);
       expect(res.body.data.map((u: User) => u.name)).toEqual(['Admin A', 'Cliente X', 'Dentista A', 'Dentista A2', 'Dentista Inativo']);
       expect(res.body.meta).toEqual({ page: 1, pageSize: 20, total: 5, totalPages: 1 });
-      expect(Object.keys(res.body.data[0]).sort()).toEqual(['createdAt', 'email', 'id', 'name', 'role', 'status']);
+      expect(Object.keys(res.body.data[0]).sort()).toEqual(['createdAt', 'email', 'id', 'name', 'photoUpdatedAt', 'role', 'status']);
 
       const resB = await list('', tokenB).expect(200);
       expect(resB.body.data.map((u: User) => u.name)).toEqual(['Admin B', 'Cliente X', 'Dentista B']);

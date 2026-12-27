@@ -17,7 +17,7 @@ export enum UserStatus {
 
 /**
  * Conta de acesso. O e-mail é único em todo o sistema (login por e-mail).
- * Admin e dentista pertencem a clínicas via user_companies; o cliente não tem clínica
+ * Admin, dentista e recepcionista pertencem a clínicas via user_companies; o cliente não tem clínica
  * (o escopo dele é o próprio cadastro de paciente — ver docs/multi-tenancy.md).
  */
 @Entity({ name: 'users' })
@@ -39,6 +39,17 @@ export class User extends UuidEntity {
 
   @Column({ type: 'enum', enum: UserStatus, default: UserStatus.Active })
   status: UserStatus;
+
+  /** Chave da foto no armazenamento (gerada pelo servidor). Interna: nunca sai na API. */
+  @Column({ name: 'photo_key', type: 'varchar', length: 64, nullable: true, select: false })
+  photoKey: string | null;
+
+  @Column({ name: 'photo_mime', type: 'varchar', length: 20, nullable: true, select: false })
+  photoMime: string | null;
+
+  /** Quando a foto mudou pela última vez; null = sem foto. */
+  @Column({ name: 'photo_updated_at', type: 'datetime', precision: 3, nullable: true })
+  photoUpdatedAt: Date | null;
 
   @OneToMany(() => UserCompany, (membership) => membership.user)
   memberships: UserCompany[];

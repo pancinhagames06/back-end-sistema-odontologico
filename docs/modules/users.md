@@ -18,6 +18,7 @@ perfis recebem 403 `FORBIDDEN_ROLE`.
 | `PATCH /api/v1/users/:id` | Edita admin, recepcionista ou dentista (só os campos enviados); cliente → 409 (D19) |
 | `PATCH /api/v1/users/:id/status` | `{ "status": "active" \| "inactive" }` |
 | `GET /api/v1/admin/patients?q=&access=with\|without&page=&pageSize=` | Pacientes da clínica com o mínimo: nome, CPF mascarado, se tem acesso (D20) |
+| `GET /api/v1/users/:id/photo` | Foto do usuário (do escopo do admin; sem foto → 404 `PHOTO_NOT_FOUND`) |
 | `POST /api/v1/admin/patients` | Cadastra paciente com acesso (mesmos campos do cliente, sem o cargo — fixado em cliente no servidor); resposta só com os dados mínimos |
 | `POST /api/v1/admin/patients/:id/access` | Cria o acesso (login) de um paciente já cadastrado: `{ password, email? }` |
 

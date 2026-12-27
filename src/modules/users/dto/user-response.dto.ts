@@ -8,6 +8,8 @@ export class UserSummaryDto {
   @ApiProperty() email: string;
   @ApiProperty({ enum: UserRole }) role: UserRole;
   @ApiProperty({ enum: UserStatus }) status: UserStatus;
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'Quando a foto mudou; null = sem foto (GET /users/:id/photo).' })
+  photoUpdatedAt: string | null;
   @ApiProperty() createdAt: string;
 }
 
